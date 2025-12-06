@@ -1,0 +1,216 @@
+{% extends 'Admin/admin_base.html' %}
+{% block content %}
+{% load static %}
+
+<!-- Add Chart.js CDN link in your HTML template -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+<div class="container-fluid">
+    <!-- visualization begins -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-table">
+                <div class="card-body">
+                    <p><b>View Registration Summary</b></p>
+                    <div class="row">
+                        <div class="col-12">
+                            <ul class="list-group">
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Total Number of Districts:
+                                  <span class="badge badge-success badge-pill">{{ total_dist_count }}</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Completed Districts Count:
+                                  <span class="badge badge-success badge-pill">{{ completed_dist_count }}</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Total Number of Units:
+                                  <span class="badge badge-success badge-pill">{{ total_units_count }}</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Completed Units Count:
+                                  <span class="badge badge-success badge-pill">{{ completed_units_count }}</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Unit with Highest Members:
+                                  <span class="badge badge-success badge-pill">{{ max_member_unit }} with {{ max_member_unit_count }} members</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Total Number of Members:
+                                  <span class="badge badge-success badge-pill">{{ total_unit_members }}</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Total Number of Male Members:
+                                  <span class="badge badge-success badge-pill">{{ total_male_members }}</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Total Number of Female Members:
+                                  <span class="badge badge-success badge-pill">{{ total_female_members }}</span>
+                                </li>
+                              </ul>
+                        </div>
+                    </div>
+                    <br><br>
+                    {% if un_regd_units %}
+                    <p><b><u>Not Registered Districts and Units:</u></b></p>
+                    <div class="row">
+                        <br>
+                        <div class="col-12">
+                            <p><b>Districts: </b></p>
+                                {% for i in un_regd_dists %}
+                                    <span style="color: #721c24;">{{ i }}</span>
+                                {% endfor %}
+                                <br>
+                        </div>
+                        <br>
+                        <div class="col-12">
+                            <p><b>Units:</b></p>
+                                {% for i in un_regd_units %}
+                                <span style="color: #721c24;">{{ i }},</span>
+                                {% endfor %}
+                        </div>
+                    </div>
+                    <br><br>
+                    {% endif %}
+                    <div class="row">
+                        <div class="col-6">
+                            <p><b>District</b></p>
+                            <canvas id="districtsChart" width="50%" height="50%"></canvas>
+                        </div>
+                        <div class="col-6">
+                            <p><b>Units</b></p>
+                            <canvas id="unitsChart" width="50%" height="50%"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- visualization ends -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-table">
+                <div class="card-body">
+                    <!-- Unit Member details started -->
+                    <p><b>View Registration Details</b></p>
+                    <div class="table-responsive">
+                        <table id="dataTable" class="table table-striped table-bordered" style="width:100%">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Clergy District</th>
+                                    <th>Unit Name</th>
+                                    <th>Unit Number</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for i in units_data %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>{{ i.registered_user.unit_name.clergy_district.name }}</td>
+                                    <td>{{ i.registered_user.unit_name.name }}</td>
+                                    <td><a href="{% url 'admin_view_individual_units' i.registered_user.id %}">{{ i.registered_user.username }}</a></td>
+                                    <td>{{ i.status }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var ctxDistricts = document.getElementById('districtsChart').getContext('2d');
+        var ctxUnits = document.getElementById('unitsChart').getContext('2d');
+
+        // Data for districts chart
+        var completedDistsPercent = {{ completed_dists_percent }};
+        var remainingDistsPercent = 100 - completedDistsPercent;
+
+        var districtsChart = new Chart(ctxDistricts, {
+            type: 'bar',
+            data: {
+                labels: ['Completed', 'Remaining'],
+                datasets: [{
+                    label: 'Districts Completion',
+                    data: [completedDistsPercent, remainingDistsPercent],
+                    backgroundColor: [
+                        'rgba(75, 192, 192, 0.5)',
+                        'rgba(255, 99, 132, 0.5)',
+                    ],
+                    borderColor: [
+                        'rgba(75, 192, 192, 1)',
+                        'rgba(255, 99, 132, 1)',
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                scales: {
+                    yAxes: [{
+                        ticks: {
+                            beginAtZero: true
+                        }
+                    }]
+                }
+            }
+        });
+
+        // Data for units chart
+        var completedUnitsPercent = {{ completed_units_percent }};
+        var remainingUnitsPercent = 100 - completedUnitsPercent;
+
+        var unitsChart = new Chart(ctxUnits, {
+            type: 'pie',
+            data: {
+                labels: ['Completed', 'Remaining'],
+                datasets: [{
+                    label: 'Units Completion',
+                    data: [completedUnitsPercent, remainingUnitsPercent],
+                    backgroundColor: [
+                        'rgba(255, 99, 132, 0.5)',
+                        'rgba(75, 192, 192, 0.5)',
+                    ],
+                    borderColor: [
+                        'rgba(255, 99, 132, 1)',
+                        'rgba(75, 192, 192, 1)',
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                scales: {
+                    yAxes: [{
+                        ticks: {
+                            beginAtZero: true
+                        }
+                    }]
+                }
+            }
+        });
+    });
+    </script>
+
+
+<script>
+    $(document).ready(function () {
+        // Initialize DataTable
+        $('#dataTable').DataTable();
+
+        // Add event listener for search button
+        $('#searchBtn').on('click', function () {
+            $('#dataTable').DataTable().search($('#searchInput').val()).draw();
+        });
+    });
+</script>
+
+
+
+{% endblock %}

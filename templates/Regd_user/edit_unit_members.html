@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% block content %}
+{% load static %}
+
+<div class="row">
+    <div class="col-sm-12">
+        <div class="card card-table">
+            <div class="card-body">
+                <form method="POST" action="{% url 'update_unit_members' %}">
+                    {% csrf_token %}
+                    <p><b>2. Unit Members</b></p>
+                    <div class="row">
+                        <input type="hidden" class="form-control" value="{{ unit_member_data.id }}" name="member_id" required>
+                        <div class="col-sm-4">
+                            <div class="form-group">
+                                <label for="fullName">Full Name: <span style="color: red;">*</span></label>
+                                <input type="text" pattern="[a-zA-Z\s.]+" class="form-control" value="{{ unit_member_data.name }}" name="name" required>
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="form-group">
+                                <label for="treasurerBloodGroup">Gender: </label>
+                                    <select class="form-control" name="gender">
+                                    {% if unit_member_data.gender == 'M' %}
+                                    <option value='M'>{% if unit_member_data.gender == 'M' %} Male {% endif %}</option>
+                                    <option value='F'>Female</option>
+                                    {% elif unit_member_data.gender == 'F' %}
+                                    <option value='M'>Male</option>
+                                    <option value='F'>{% if unit_member_data.gender == 'F' %} Female {% endif %}</option>
+                                    {% else %}
+                                    <option value='M'>Male</option>
+                                    <option value='F'>Female</option>
+                                    {% endif %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="form-group">
+                                <label for="phoneNumber">Phone Number: <span style="color: red;">*</span></label>
+                                <input type="text" class="form-control" name="phone" pattern="[6-9]\d{9}" title="Enter a valid number" id="phoneNumber{{ i }}" value="{{ unit_member_data.number }}" required>
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="form-group">
+                                <label for="treasurerDoB">DoB: <span style="color: red;">*</span></label>
+                                <input type="date" class="form-control" min="1989-06-30" max="2010-06-30" value="{{ unit_member_data.dob }}" id="treasurerDoB" name="dob" required>
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="form-group">
+                                <label for="treasurerEdu">Qualification / Job: </label>
+                                <input type="text" class="form-control" value="{{ unit_member_data.qualification }}" name="qualification" id="treasurerEdu">
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="form-group">
+                                <label for="treasurerBloodGroup">Blood Group: </label>
+                                <select class="form-control" name="blood_group">
+                                    <option value="{{ unit_member_data.blood_group }}">{{ unit_member_data.blood_group }}</option>
+                                    <option value="A+">A+</option>
+                                    <option value="A-">A-</option>
+                                    <option value="B+">B+</option>
+                                    <option value="B-">B-</option>
+                                    <option value="AB+">AB+</option>
+                                    <option value="AB-">AB-</option>
+                                    <option value="O+">O+</option>
+                                    <option value="O-">O-</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row" style="justify-content:end;">
+                    <a href="{% url 'application_form' %}" class="btn btn-sm btn-secondary">Back</a>&nbsp;&nbsp;
+                    <button type="submit" onclick="validateDate()" class="btn btn-sm btn-primary">Update Member Data</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function(){
+        $('form').submit(function(){
+            var selectedGender = $('#genderSelect').val();
+            if(selectedGender == ''){
+                alert('Please select a gender.');
+                return false; // Prevent form submission
+            }
+        });
+    });
+</script>
+
+<script>
+
+    function formatDate(dateString) {
+        var date = new Date(dateString);
+
+        // Get the year, month, and day components
+        var year = date.getFullYear();
+        var month = String(date.getMonth() + 1).padStart(2, '0'); // Adding 1 to month because JavaScript months are zero-based
+        var day = String(date.getDate()).padStart(2, '0');
+
+        // Construct the formatted date string in "YYYY-MM-DD" format
+        return year + '-' + month + '-' + day;
+    }
+
+    // Set the value of the input field after converting the date format
+    document.addEventListener("DOMContentLoaded", function() {
+        var dobInput = document.getElementById("treasurerDoB");
+        dobInput.value = formatDate("{{ unit_member_data.dob }}");
+    });
+    </script>
+
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+
+<!-- DataTables JS -->
+<script src="https://cdn.datatables.net/1.10.24/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.10.24/js/dataTables.bootstrap4.min.js"></script>
+<script>
+    $(document).ready(function () {
+        // Initialize DataTable
+        $('#dataTable').DataTable();
+
+        // Add event listener for search button
+        $('#searchBtn').on('click', function () {
+            $('#dataTable').DataTable().search($('#searchInput').val()).draw();
+        });
+    });
+</script>
+
+
+{% endblock %}

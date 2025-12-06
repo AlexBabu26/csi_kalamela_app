@@ -1,0 +1,108 @@
+{% extends 'Kalamela/kalamela_admin/kalamela_admin_base.html' %}
+{% block content %}
+{% load static %}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-table">
+                <div class="card-body">
+                    <!-- Unit Member details started -->
+                    <p><b>View All Payments</p>
+                    </p>
+                    <div class="table-responsive">
+                        <table id="dataTable" class="table table-striped table-bordered" style="width:100%">
+                            <thead>
+                                <tr>
+                                    <th>Payments Details</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for i in kalamela_payments %}
+                                <tr>
+                                    <td>
+                                        <b>District:</b> {{ i.paid_by.clergy_district.name }}<br>
+                                        <b>Individual Events:</b> {{ i.individual_events_count }}<br>
+                                        <b>Group Events:</b> {{ i.group_events_count }} <br>
+                                        <b>Total Amount Paid:</b> {{ i.total_amount_to_pay }}<br>
+                                        {% if i.payment_proof %}
+                                        <b>Payment Proof:</b> <button type="button" class="btn btn-sm btn-link"
+                                            data-toggle="modal" data-target="#exampleModal{{ forloop.counter }}">
+                                            click to view
+                                        </button><br>
+                                        {% else %}
+                                        Payment Proof:<span style="color:red;">No Proof Uploaded</span><br>
+                                        {% endif %}
+                                        <b>Payment Date:</b> {{ i.created_on }}<br>
+                                        <br>
+                                        {% if not i.payment_status == 'Paid' %}
+                                        <div class="row" style="align-items: center;">
+                                            <form method="post"
+                                                action="{% url 'kalamela_admin_invalid_payment_proof' %}">
+                                                {% csrf_token %}
+                                                <input type="hidden" value="{{ i.id }}" name="payment_id">
+                                                <button type="submit" class="btn btn-sm btn-danger">Invalid Proof</button>
+                                            </form>
+                                            &nbsp;&nbsp;&nbsp;
+                                            <form method="post"
+                                                action="{% url 'kalamela_admin_approve_payment' %}">
+                                                {% csrf_token %}
+                                                <input type="hidden" value="{{ i.id }}" name="payment_id">
+                                                <button type="submit" class="btn btn-sm btn-success">Accept</button>
+                                            </form>
+                                        </div>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <!-- Button trigger modal -->
+
+
+                                <!-- Modal -->
+                                <div class="modal fade" id="exampleModal{{ forloop.counter }}" tabindex="-1"
+                                    role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                                    <div class="modal-dialog" role="document">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <button type="button" class="close" data-dismiss="modal"
+                                                    aria-label="Close">
+                                                    <span aria-hidden="true">&times;</span>
+                                                </button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <div class="card text-center">
+                                                    <div class="card" style="width: 18rem;">
+                                                        <img class="card-img-top"
+                                                            src="/media/uploads/Kalamela Payments/{{ i.payment_proof }}"
+                                                            height="500%" width="500%" alt="Card image cap">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        // Initialize DataTable
+        $('#dataTable').DataTable();
+
+        // Add event listener for search button
+        $('#searchBtn').on('click', function () {
+            $('#dataTable').DataTable().search($('#searchInput').val()).draw();
+        });
+    });
+</script>
+
+
+
+{% endblock %}

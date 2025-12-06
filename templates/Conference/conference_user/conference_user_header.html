@@ -1,0 +1,21 @@
+{% load static %}
+
+<div class="header">
+   <ul class="nav user-menu">
+      <li class="nav-item dropdown has-arrow">
+         <a href="#" class="dropdown-toggle nav-link" data-toggle="dropdown">
+            <b style="color: black;">User: {{ request.user.clergy_district.name }}</b></a>
+         <div class="dropdown-menu">
+            <div class="user-header">
+               <div class="user-text">
+                  <p class="text-muted mb-0">Change Password</p>
+               </div>
+            </div>
+            <a class="dropdown-item" href="{% url 'conference_logout' %}">Logout</a>
+         </div>
+      </li>
+   </ul>
+   <br>
+   &nbsp;&nbsp;&nbsp;<a href="{% url 'official_view_conference' %}"><span style="color:#007faf;">Conference Home</span></a> |
+   &nbsp;&nbsp;&nbsp;<a href="{% url 'view_delegates_official' %}"><span style="color:#007faf;">Delegates and Payments</span></a>
+</div>

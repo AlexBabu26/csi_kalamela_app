@@ -1,0 +1,51 @@
+{% load active_link_tags %}
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-inner slimscroll">
+        <div id="sidebar-menu" class="sidebar-menu">
+            {% if user.user_type == '2' %}
+                <ul>
+                    <li class="menu-title">
+                        <span>Main Menu | <br> Registered User</span>
+                    </li>
+
+                    <li>
+                        <a href="{% url 'application_form' %}"><i class="fas fa-clock"></i>
+                            <span>Application Form</span></a>
+                    </li>
+
+                   
+                    <li>
+                        <a href="{% url 'do_logout' %}"><i class="fas fa-sign-out-alt"></i> <span>LogOut</span></a>
+                    </li>
+                </ul>
+            
+            {% else %}
+            <ul>
+                <li class="menu-title">
+                    <span>Main Menu | ADMIN</span>
+                </li>
+                <li class="{% active_link 'customer_view_product' 'active' %}">
+                    <a href="{% url 'view_owners' %}"><i class="fas fa-sign-out-alt"></i> <span>View Owners</span></a>
+                </li>
+
+                <li class="submenu">
+                    <a href="#"><i class="fas fa-shopping-cart"></i> <span> Products</span> <span
+                            class="menu-arrow"></span></a>
+                    <ul>
+                        <li><a href="{% url 'add_product' %}">Add</a></li>
+                        <li><a href="{% url 'view_product' %}">View</a></li>
+                    </ul>
+                </li>
+
+                <li>
+                    <a href="{% url 'admin_view_transaction' %}"><i class="fas fa-clock"></i>
+                        <span>Transactions</span></a>
+                </li>
+                <li>
+                    <a href="{% url 'doLogout' %}"><i class="fas fa-sign-out-alt"></i> <span>LogOut</span></a>
+                </li>
+            </ul>
+            {% endif %}
+        </div>
+    </div>
+</div>

@@ -1,0 +1,355 @@
+{% extends 'Kalamela/kalamela_admin/kalamela_admin_base.html' %}
+{% block content %}
+{% load static %}
+
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+
+<div class="container-fluid">
+    <!-- Individual Events List Begins here -->
+    <div class="row" id="individualEvents">
+        <div class="col-12">
+            <div class="card card-table">
+                <div class="card-body">
+                    <!-- Individual Events List -->
+                    <p><b><u>Go to:</u></b></p>
+                    <ul>
+                        <li><a href="#individualEvents">Individal Events</a></li>
+                        <li><a href="#groupEvents">Group Events</a></li>
+                    </ul>
+
+                    <p><b>All Individual Events</b> &nbsp;
+                        <button type="button" id="viewDetailsButton" class="btn btn-sm btn-success"
+                            data-bs-toggle="modal" data-bs-target="#individualEventAddModal{{ forloop.counter }}">
+                            <i class="bi bi-plus-square"></i>
+                        </button>
+                    </p>
+                    <div class="row row-cols-1 row-cols-md-2 g-4">
+                        {% for i in individual_events %}
+                        <div class="col">
+                            <div class="card" style="height: fit-content;">
+                                <div class="card-body" style="height:fit-content;">
+                                    <p><b>{{ forloop.counter }}. {{ i.name }}</b></p>
+                                    <div class="row">
+                                        <div class="col-4 d-flex flex-column justify-content-end">
+                                            <button type="button" id="viewDetailsButton" class="btn btn-sm btn-primary"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#individualEventModal{{ forloop.counter }}">
+                                                <i class="bi bi-info-circle"></i>
+                                            </button>
+                                        </div>
+                                        <div class="col-4 d-flex flex-column justify-content-end">
+                                            <button type="button" id="viewDetailsButton" class="btn btn-sm btn-warning"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#individualEventEditModal{{ forloop.counter }}">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </button>
+                                        </div>
+                                        <div class="col-4 d-flex flex-column justify-content-end">
+                                            <a type="button" id="viewDetailsButton" class="btn btn-sm btn-danger"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#individualEventModal{{ forloop.counter }}">
+                                                <i class="bi bi-trash3"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Modal for Individual Event edit -->
+                        <div class="modal fade" id="individualEventEditModal{{ forloop.counter }}" tabindex="-1"
+                            aria-labelledby="individualEventEditModalLabel{{ forloop.counter }}" aria-hidden="true">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="individualEventEditModalLabel{{ forloop.counter }}">
+                                            <b>{{ forloop.counter }}. {{ i.name }}</b> Details
+                                        </h5>
+                                        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal"
+                                            aria-label="Close">Close</button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <form method="post"
+                                            action="{% url 'kalamela_admin_update_individual_event' event_id=i.id %}">
+                                            {% csrf_token %}
+
+                                            <!-- Event Name (editable) -->
+                                            <div class="mb-3">
+                                                <label for="eventName{{ forloop.counter }}" class="form-label">Event
+                                                    Name</label>
+                                                <input type="text" class="form-control"
+                                                    id="eventName{{ forloop.counter }}" name="name" value="{{ i.name }}"
+                                                    required>
+                                            </div>
+
+                                            <!-- Event Description (editable) -->
+                                            <div class="mb-3">
+                                                <label for="eventDescription{{ forloop.counter }}"
+                                                    class="form-label">Description</label>
+                                                <textarea class="form-control"
+                                                    id="eventDescription{{ forloop.counter }}" name="description"
+                                                    rows="3" required>{{ i.description }}</textarea>
+                                            </div>
+
+                                            <!-- Event Category (editable, optional) -->
+                                            <div class="mb-3">
+                                                <label for="eventCategory{{ forloop.counter }}"
+                                                    class="form-label">Category</label>
+                                                <input type="text" class="form-control"
+                                                    id="eventCategory{{ forloop.counter }}" name="category"
+                                                    value="{{ i.category }}">
+                                            </div>
+
+                                            <!-- Submit Button -->
+                                            <div class="modal-footer">
+                                                <button type="submit" class="btn btn-sm btn-primary">Update
+                                                    Event</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Modal for Individual Event edit ends -->
+
+                        <!-- Modal for Individual info -->
+                        <div class="modal fade" id="individualEventModal{{ forloop.counter }}" tabindex="-1"
+                            aria-labelledby="individualEventModalLabel{{ forloop.counter }}" aria-hidden="true">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="individualEventModalLabel{{ forloop.counter }}">
+                                            <b>{{ forloop.counter }}. {{ i.name }}</b> Details
+                                        </h5>
+                                        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal"
+                                            aria-label="Close"><i class="bi bi-x-square"></i></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <p><strong>Description:</strong> {{ i.description }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Modal for Individual Event info ends-->
+                        {% endfor %}
+                    </div>
+                    <!-- Modal for Individual Event Add-->
+                    <div class="modal fade" id="individualEventAddModal" tabindex="-1"
+                        aria-labelledby="individualEventAddModalLabel" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="individualEventAddModalLabel">
+                                        <b>Add New Event</b>
+                                    </h5>
+                                    <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal"
+                                        aria-label="Close"><i class="bi bi-x-square"></i></button>
+                                </div>
+                                <div class="modal-body">
+                                    <form method="post" action="{% url 'kalamela_admin_add_individual_event' %}">
+                                        {% csrf_token %}
+                                        {{ individual_events_form }}
+                                        <br>
+                                        <button type="submit" class="btn btn-sm btn-primary">
+                                            <i class="bi bi-check-square"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Modal for Individual Event Add  ends-->
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Individual Events list ends here -->
+
+    <!-- Group Events Begins here -->
+    <div class="row" id="groupEvents">
+        <div class="col-12">
+            <div class="card card-table">
+                <div class="card-body">
+                    <!-- All group events details started -->
+                    <!-- Group Events List -->
+                    <p><b>All Group Events</b>
+                        <button type="button" id="viewDetailsButton" class="btn btn-sm btn-success"
+                            data-bs-toggle="modal" data-bs-target="#groupEventAddModal{{ forloop.counter }}">
+                            <i class="bi bi-plus-square"></i>
+                        </button>
+                    </p>
+                    <i>click to view <a href="#individualEvents">Individual Events</a></i>
+                    <div class="row row-cols-1 row-cols-md-2 g-4">
+                        {% for j in group_events %}
+                        <div class="col">
+                            <div class="card">
+                                <div class="card-body">
+                                    <p><b>{{ forloop.counter }}. {{ j.name }}</b></p>
+                                    <div class="row">
+                                        <div class="col-4 d-flex flex-column justify-content-end">
+                                            {% if j.remaining_slots != 0 %}
+                                            <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal"
+                                                data-bs-target="#groupEventModal{{ forloop.counter }}">
+                                                <i class="bi bi-info-circle"></i>
+                                            </button>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-4 d-flex flex-column justify-content-end">
+                                            <button type="button" id="viewDetailsButton" class="btn btn-sm btn-warning"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#groupEventEditModal{{ forloop.counter }}">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </button>
+                                        </div>
+                                        <div class="col-4 d-flex flex-column justify-content-end">
+                                            <button type="button" id="viewDetailsButton" class="btn btn-sm btn-danger"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#groupEventModal{{ forloop.counter }}" disabled>
+                                                <i class="bi bi-trash3"></i>
+                                        </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Modal for Group Event info -->
+                        <div class="modal fade" id="groupEventModal{{ forloop.counter }}" tabindex="-1"
+                            aria-labelledby="groupEventModalLabel{{ forloop.counter }}" aria-hidden="true">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="groupEventModalLabel{{ forloop.counter }}">
+                                            <b>{{ forloop.counter }}. {{ j.name }}</b> Details
+                                        </h5>
+                                        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal"
+                                            aria-label="Close"><i class="bi bi-x-square"></i></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <p><strong>Description:</strong> {{ j.description }}</p>
+                                        <p><strong>Maximum Participants:</strong> {{ j.max_allowed_limit }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- modal for group event info ends -->
+
+                        <!-- modal for group event edit -->
+                        <div class="modal fade" id="groupEventEditModal{{ forloop.counter }}" tabindex="-1"
+                            aria-labelledby="groupEventEditModalLabel{{ forloop.counter }}" aria-hidden="true">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="groupEventEditModalLabel{{ forloop.counter }}">
+                                            <b>{{ forloop.counter }}. {{ i.name }}</b> Details
+                                        </h5>
+                                        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal"
+                                            aria-label="Close">Close</button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <form method="post"
+                                            action="{% url 'kalamela_admin_update_group_event' event_id=j.id %}">
+                                            {% csrf_token %}
+
+                                            <!-- Event Name (editable) -->
+                                            <div class="mb-3">
+                                                <label for="eventName{{ forloop.counter }}" class="form-label">Event
+                                                    Name</label>
+                                                <input type="text" class="form-control"
+                                                    id="eventName{{ forloop.counter }}" name="name" value="{{ j.name }}"
+                                                    required>
+                                            </div>
+
+                                            <!-- Event Description (editable) -->
+                                            <div class="mb-3">
+                                                <label for="eventDescription{{ forloop.counter }}"
+                                                    class="form-label">Description</label>
+                                                <textarea class="form-control"
+                                                    id="eventDescription{{ forloop.counter }}" name="description"
+                                                    rows="3" required>{{ j.description }}</textarea>
+                                            </div>
+
+                                            <!-- Event Max allowed (editable) -->
+                                            <div class="mb-3">
+                                                <label for="eventMaxAllowed{{ forloop.counter }}"
+                                                    class="form-label">Maximum Allowed Candidates</label>
+                                                <input type="number" class="form-control"
+                                                    id="eventMaxAllowed{{ forloop.counter }}" name="max_allowed_limit"
+                                                    value="{{ j.max_allowed_limit }}">
+                                            </div>
+
+                                            <!-- Event min allowed (editable) -->
+                                            <div class="mb-3">
+                                                <label for="eventMinAllowed{{ forloop.counter }}"
+                                                    class="form-label">Minimum Allowed Candidates</label>
+                                                <input type="number" class="form-control"
+                                                    id="eventMinAllowed{{ forloop.counter }}" name="min_allowed_limit"
+                                                    value="{{ j.min_allowed_limit }}">
+                                            </div>
+
+                                            <!-- Submit Button -->
+                                            <div class="modal-footer">
+                                                <button type="submit" class="btn btn-sm btn-primary">Update
+                                                    Event</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- modal for group event edit ends -->
+                        {% endfor %}
+
+                        <!-- Modal for Group Event Add-->
+                        <div class="modal fade" id="groupEventAddModal" tabindex="-1"
+                            aria-labelledby="groupEventAddModalLabel" aria-hidden="true">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="groupEventAddModalLabel">
+                                            <b>Add New Event</b>
+                                        </h5>
+                                        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal"
+                                            aria-label="Close"><i class="bi bi-x-square"></i></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <form method="post" action="{% url 'kalamela_admin_add_group_event' %}">
+                                            {% csrf_token %}
+                                            {{ group_events_form }}
+                                            <br>
+                                            <button type="submit" class="btn btn-sm btn-primary">
+                                                <i class="bi bi-check-square"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Modal for Group Event Add  ends-->
+
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Group Events list ends here -->
+    </div>
+
+
+    <script>
+        $(document).ready(function () {
+            // Initialize DataTable
+            $('#dataTable').DataTable();
+
+            // Add event listener for search button
+            $('#searchBtn').on('click', function () {
+                $('#dataTable').DataTable().search($('#searchInput').val()).draw();
+            });
+        });
+    </script>
+
+
+
+    {% endblock %}

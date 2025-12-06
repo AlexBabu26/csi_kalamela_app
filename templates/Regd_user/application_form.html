@@ -1,0 +1,771 @@
+{% extends 'base.html' %}
+{% block content %}
+{% load static %}
+
+<div class="row">
+    <div class="col-sm-12">
+        <div class="card card-table">
+            <div class="card-body">
+
+                <!-- Unit registartion terms begins -->
+                {% if unit_registration_data.status == 'Registration Started' %}
+
+                <form method="post" action="{% url 'registration_terms' %}">
+                    {% csrf_token %}
+                    <div class="row" style="align-items: normal;" id="terms">
+                        <h4 style="text-align: center;"><u>INSTRUCTIONS ( നിർദേശങ്ങൾ )</u></h4>
+                        <p class="card-text" style="text-align: left;">1. Details of all unit members (including office bearers) should be fully and duly recorded.
+                            <br> ശാഖയിലെ മുഴുവൻ അംഗങ്ങളുടെയും വിവരങ്ങൾ ( ഭാരവാഹികൾ ഉൾപ്പെടെ) പൂർണ്ണമായും രേഖപ്പെടുത്തേണ്ടതാണ്.</p>
+                        <p class="card-text" style="text-align: left;">
+                            2. Date of birth must be recorded. The age limit for the membership is 14 years to 35 years.
+                            <br> പ്രസ്ഥാന അംഗത്തിനുള്ള പ്രായപരിധി 14 വയസ്സ് മുതൽ 35 വയസ്സ് വരെയാണ്. ജനനത്തീയതി നിർബന്ധമായും രേഖപ്പെടുത്തേണ്ടതാണ്.
+                        </p>
+                        <p class="card-text">
+                            3. Every unit should conduct elections as per the norms mentioned in the constitution.
+                            <br> യുവജനപ്രസ്ഥാനം ഭരണഘടനാനുസൃതമായി മാത്രം തിരഞ്ഞെടുപ്പ് നടത്തുക.
+                        </p>
+                        <p class="card-text" style="text-align: left;">
+                            4. Council representatives may be elected as one for each of the 25 members. The maximum number of representatives a unit can send to the council is 5. If there are more than two council members, one must be a woman.
+                            <br> 25 അംഗങ്ങൾക്ക് ഒരാൾ എന്ന നിലയിൽ കൗൺസിൽ പ്രതിനിധികളെ തെരഞ്ഞെടുക്കാവുന്നതാണ്. ഒരു ശാഖയിൽ നിന്ന് കൗൺസിലിലേക്ക് അയക്കാവുന്ന പ്രതിനിധികളുടെ പരമാവധി എണ്ണം 5 ആയിരിക്കും. രണ്ടിൽ കൂടുതൽ കൗൺസിൽ അംഗങ്ങൾ ഉണ്ടെങ്കിൽ ഒരാൾ നിർബന്ധമായും വനിതയായിരിക്കണം.
+                        </p>
+                        <p class="card-text" style="text-align: left;">
+                            5. Membership will be considered valid, and participation in the official programmes of the youth movement will be permitted only after membership renewal and unit registration.
+                            <br> അംഗത്വം പുതുക്കുകയും യൂണിറ്റ് രജിസ്ട്രേഷൻ നടത്തുകയും ചെയ്താൽ മാത്രമേ അംഗത്വം സാധുവായി  കണക്കാക്കുന്നതിനും യുവജനപ്രസ്ഥാനത്തിന്റെ ഔദ്യോഗിക പരിപാടികളിൽ പങ്കെടുക്കുന്നതിനും അനുവാദം ഉണ്ടാവുകയുള്ളൂ
+                        </p>
+                        <p class="card-text" style="text-align: left;">
+                            6. SUBMIT the hard copy of the generated form and registration fee (Unit Registration Fee – 100, Membership Fee 10 per member) to the Youth Office, by post or in person.
+                            <br> രജിസ്ട്രേഷൻ ഫോമിന്റെ ഹാർഡ് കോപ്പിയും, രജിസ്ട്രേഷൻ ഫീസും (യൂണിറ്റ് രജിസ്ട്രേഷൻ ഫീസ് - 100 രൂപ , അംഗത്വ ഫീസ് 10 രൂപ  ഓരോ അംഗത്തിനും) യുവജനപ്രസ്ഥാനം കേന്ദ്ര ഓഫീസിൽ തപാൽ വഴിയോ നേരിട്ടോ സമർപ്പിക്കുക.
+                        </p>
+                        <p class="card-text" style="text-align: left;">
+                            7. Form should be duly signed and sealed by the Unit President (Vicar/Catechist/ Reader).
+                            <br> ഫോമിൽ യൂണിറ്റ് പ്രസിഡന്റിന്റെ (വികാരി/കാറ്റക്കിസ്റ്റ്/ റീഡർ) ഒപ്പ്, ചർച്ച് സീൽ എന്നിവ കൃത്യമായി ഉണ്ടായിരിക്കേണ്ടതാണ്.
+                        </p>
+                        <p class="card-text" style="text-align: left;">
+                            8. If there is any Manipulation or Over writing in the submitted form, form and unit registration will be terminated.
+                            <br> ഓൺലൈൻ സമർപ്പിച്ച ഫോമിന്റെ ഹാർഡ് കോപ്പി സമർപ്പിക്കുമ്പോൾ ഏതെങ്കിലും തരത്തിലുള്ള കൃത്രിമമോ അധിക എഴുത്തോ ഉണ്ടെങ്കിൽ, ഫോമും യൂണിറ്റ് രജിസ്ട്രേഷനും അസാധുവാക്കുന്നതാണ്.
+                        </p>
+                        <p class="card-text">
+                            POSTAL ADDRESS <br>
+                            THE GENERAL SECRETARY <br>
+                            HEADQUARTERS, CSI MKD YOUTH MOVEMENT <br>
+                            CSI YOUTH CENTRE, CHANGANASSERY <br>
+                            KOTTAYAM, KERALA - 686101 <br>
+                        </p>
+                        <p>
+                        <input type="checkbox" required> I have read and understand the instructions
+                         </p>
+                        <button type="submit"  class="btn btn-primary">Agree</button>
+                    </div>
+                </form>
+                <!-- Unit registration terms ends -->
+
+                <!-- Unit Details form begins -->
+                {% elif unit_registration_data.status == 'Terms Accepted' %}
+
+                <form method="post" action="{% url 'unit_details_forms' %}">
+                    <p><b>1. Unit Details</b></p>
+                    {% csrf_token %}
+
+                    {% if unit_officials.president_name %}
+
+                    <div class="form-group">
+                        <label for="president_name">President:<span style="color: red;"> *</span></label>
+                        <div class="input-group mb-3">
+                            <div class="input-group-prepend">
+                              <select name="designation" class="form-control" style="width: 70px;" required readonly>
+                                <option value="{{ unit_officials.president_designation }}" selected>{{ unit_officials.president_designation }}</option>
+
+                              </select>
+                            </div>
+                            <input type="text" class="form-control" name="president_name" value="{{ unit_officials.president_name }}" readonly pattern="[a-zA-Z\s]+"
+                            placeholder="Name of the Vicar/Catechist/Reader" required>
+                          </div>
+
+                    </div>
+                    <div class="form-group">
+                        <label for="president_phone">Phone Number: <span style="color: red;"> *</span></label>
+                        <input type="text" class="form-control" id="presidentPhone" value="{{ unit_officials.president_phone }}" readonly pattern="[6-9]\d{9}" title="Enter a valid number"
+                            name="president_phone" placeholder="Mobile Number" required>
+                    </div>
+
+                    {% else %}
+
+                    <div class="form-group">
+                        <label for="president_name">President:<span style="color: red;"> *</span></label>
+                        <div class="input-group mb-3">
+                            <div class="input-group-prepend">
+                              <select name="designation" class="form-control" style="width: 70px;" required>
+                                <option value="--">--</option>
+                                <option value="Rev.">Rev.</option>
+                                <option value="Very Rev.">Very Rev.</option>
+                                <option value="Rev. Dr.">Rev. Dr.</option>
+                                <option value="Rev. Deacon">Rev. Deacon</option>
+                                <option value="Mr.">Mr.</option>
+                              </select>
+                            </div>
+                            <input type="text" class="form-control" name="president_name" pattern="[a-zA-Z\s]+"
+                            placeholder="Name of the Vicar/Catechist/Reader" required>
+                          </div>
+
+                    </div>
+                    <div class="form-group">
+                        <label for="president_phone">Phone Number: <span style="color: red;"> *</span></label>
+                        <input type="text" class="form-control" id="presidentPhone" pattern="[6-9]\d{9}" title="Enter a valid number"
+                            name="president_phone" placeholder="Mobile Number" required>
+                    </div>
+
+                    {% endif %}
+
+                    <div class="form-group">
+                        <label for="clergy_district">Clergy District:</label>
+                        <input type="text" class="form-control" value="{{ user_data.unit_name.clergy_district.name }}" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="unit_name">Unit Name:</label>
+                        <input type="text" class="form-control" value="{{ user_data.unit_name.name }}" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="registration_year">Registration Year:</label>
+                        <input type="text" class="form-control" value="2024 - 2025" readonly>
+                    </div>
+
+                    {% if unit_officials.president_name == None %}
+                    <div style="text-align: right;">
+                        <button type="submit" class="btn btn-sm btn-primary">Save & Next</button>
+                    </div>
+                    {% endif %}
+
+                    </form>
+
+                    <!-- Next Button -->
+                    {% if unit_officials.president_name != None %}
+                    <div style="text-align: right;">
+                        <form method="post" action="{% url 'next_to_unit_members' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary">Next</button>
+                        </form>
+                    </div>
+                    {% endif %}
+
+
+                <!-- Unit Details form ends -->
+
+                {% elif unit_registration_data.status == 'Unit Details' %}
+
+                <!-- UNIT MEMBERS FROM ROW BEGINS -->
+                <form method="POST" action="{% url 'unit_members_form' %}">
+                    {% csrf_token %}
+                    <p><b>2. Unit Members</b></p>
+                    <div class="form-row">
+                    <div class="form-group col-md-6">
+                        <label for="fullName">Full Name: <span style="color: red;">*</span></label>
+                        <input type="text" pattern="[a-zA-Z\s.]+" class="form-control" name="name" required>
+                    </div>
+                    <div class="form-group col-md-6">
+                        <label for="fullName">Choose Gender: <span style="color: red;">*</span></label>
+                        <select class="form-control" name="gender" required>
+                            <option value="M">Male</option>
+                            <option value="F">Female</option>
+                        </select>
+                    </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label for="phoneNumber">Phone Number: <span style="color: red;">*</span></label>
+                            <input type="text" class="form-control" name="phone" pattern="[6-9]\d{9}"
+                                title="Enter a valid number" id="phoneNumber{{ i }}" required>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label for="treasurerDoB">Date of Birth: <span style="color: red;">*</span></label>
+                            <input type="date"  class="form-control" min="1989-06-30" max="2010-06-30"
+                                name="dob" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label for="treasurerEdu">Education Qualification / Job:</label>
+                            <input type="text" class="form-control" name="qualification" id="treasurerEdu">
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label for="treasurerBloodGroup">Blood Group:</label>
+                            <select class="form-control" name="blood_group">
+                                <option></option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                            </select>
+                        </div>
+                    </div>
+                    <p style="text-align: right;"><button type="submit" class="btn btn-sm btn-primary">Add Member</button></p>
+                </form>
+                <!-- UNIT MEMBERS FORM ENDS -->
+
+                 <br>
+                <!-- Unit Member details -->
+                <p><b>2.1 Unit Member Details</b></p>
+                <div class="table-responsive">
+                    <table id="dataTable" class="table table-striped table-bordered" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Full Name</th>
+                                <th>Gender</th>
+                                <th>Phone Number</th>
+                                <th>Date of Birth</th>
+                                <th>Qualification / Job</th>
+                                <th>Blood Group</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for i in unit_members_unsorted %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td>{{ i.name }}</td>
+                                <td>{{ i.gender }}</td>
+                                <td>{{ i.number }}</td>
+                                <td>{{ i.dob }}</td>
+                                <td>{{ i.qualification }}</td>
+                                <td>{{ i.blood_group }}</td>
+                                <td>
+                                    <a href="{% url 'edit_unit_members' i.id %}" class="btn btn-sm btn-warning" title="Edit this unit member"><i class="fas fa-edit"></i></a>&nbsp;
+                                    <a href="{% url 'remove_unit_member' i.id %}" class="btn btn-sm btn-danger" title="Remove this unit member"><i class="fas fa-trash"></i></a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <p style="color: red;">Once you finish with adding member details, please click on the 'Save & Next' button to proceed to the next page.</p>
+                <br>
+                <!-- Unit member form submission -->
+                <div class="row" style="justify-content: flex-end;">
+                    <form method="post" action="{% url 'back_to_unit_details' %}">
+                        {% csrf_token %}
+                        &nbsp;&nbsp;<button type="submit" class="btn btn-sm btn-secondary">Back</button>&nbsp;&nbsp;
+                    </form>
+                    <form id="unitMembersFormSubmission" method="post" action="{% url 'unit_members_form_submission' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-primary">Save & Next</button>
+                    </form>
+                <!-- Unit member form submission ends -->
+                </div>
+                <!-- Unit Members Details Ends -->
+
+                <!-- Unit officials form begins -->
+                {% elif unit_registration_data.status == 'Unit Members Completed' %}
+                <div class="row">
+                    <!-- Unit members table begins -->
+                    <div class="col-md-7 mb-3">
+                        <p><b>3.1 List of Unit Members</b></p>
+                        <div class="table-responsive">
+                        <table id="dataTable" class="table table-striped table-bordered" style="width:100%">
+                            <!-- Table header -->
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Full Name</th>
+                                    <th>Phone Number</th>
+                                    <th>Select Position</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Table body -->
+                                {% for i in unit_members_sorted %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>{{ i.name }}</td>
+                                    <td>{{ i.number }}</td>
+                                    <td>
+                                        <form method="post" action="{% url 'unit_officials_form' %}">
+                                            {% csrf_token %}
+                                            <!-- Hidden fields -->
+                                            <input type="hidden" name="name" value="{{ i.name }}">
+                                            <input type="hidden" name="phone" value="{{ i.number }}">
+                                            <!-- Select position -->
+                                            <select class="form-control mb-2" name="position" required>
+                                                <option>--Choose Option--</option>
+                                                {% if unit_officials.vice_president_name == '' %}
+                                                <option value="Vice President">Vice President</option>
+                                                {% endif %}
+                                                {% if unit_officials.secretary_name == '' %}
+                                                <option value="Secretary">Secretary</option>
+                                                {% endif %}
+                                                {% if unit_officials.joint_secretary_name == '' %}
+                                                <option value="Joint Secretary">Joint Secretary</option>
+                                                {% endif %}
+                                                {% if unit_officials.treasurer_name == '' %}
+                                                <option value="Treasurer">Treasurer</option>
+                                                {% endif %}
+                                            </select>
+                                            <button type="submit" class="btn btn-sm btn-primary">Confirm</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        </div>
+                    </div>
+                    <!-- Unit members table ends -->
+
+                    <!-- Unit officials begins -->
+                    <div class="col-md-5">
+                        <!-- Unit officials form begins -->
+                        <p><b>3.2 Details of Unit Officials</b></p>
+                        <div class="table-responsive">
+                        <table class="table table-striped table-bordered mb-3" style="width:100%">
+                            <!-- Table header -->
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Position</th>
+                                    <th>Full Name</th>
+                                    <th>Phone Number</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Table body -->
+                                <!-- Rows for each unit official -->
+                                <tr>
+                                    <td>1</td>
+                                    <td>President</td>
+                                    <td>{{ unit_officials.president_designation }} {{ unit_officials.president_name }}</td>
+                                    <td>{{ unit_officials.president_phone }}</td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td>Vice President</td>
+                                    <td>{{ unit_officials.vice_president_name }}</td>
+                                    <td>{{ unit_officials.vice_president_phone }}</td>
+                                </tr>
+                                <tr>
+                                    <td>3</td>
+                                    <td>Secretary</td>
+                                    <td>{{ unit_officials.secretary_name }}</td>
+                                    <td>{{ unit_officials.secretary_phone }}</td>
+                                </tr>
+                                <tr>
+                                    <td>4</td>
+                                    <td>Joint Secretary</td>
+                                    <td>{{ unit_officials.joint_secretary_name }}</td>
+                                    <td>{{ unit_officials.joint_secretary_phone }}</td>
+                                </tr>
+                                <tr>
+                                    <td>5</td>
+                                    <td>Treasurer</td>
+                                    <td>{{ unit_officials.treasurer_name }}</td>
+                                    <td>{{ unit_officials.treasurer_phone }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        </div>
+
+                        <!-- Unit official data confirmation -->
+                        <div class="row" style="justify-content: flex-end;">
+
+                            {% if unit_officials.vice_president_name != '' and unit_officials.joint_secretary_name != '' and unit_officials.secretary_name != '' and unit_officials.treasurer_name != '' %}
+
+                                <p style="color: red;">
+                                    Once you finish adding Unit Officials details, please click on the 'Save & Next' button to proceed to the next page.
+                                </p>
+
+                            <form method="post" action="{% url 'back_to_unit_members' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-secondary">Back</button>&nbsp;&nbsp;
+                            </form>
+
+                            <form id="unitMembersFormSubmission" method="post" action="{% url 'unit_officials_confirmation' %}">
+
+                                {% csrf_token %}
+                                <button id="submitButton" type="submit" class="btn btn-sm btn-primary">Save & Next</button>
+                            </form>
+
+                            {% else %}
+
+                            <form method="post" action="{% url 'back_to_unit_members' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-secondary">Back</button>&nbsp;&nbsp;
+                            </form>
+
+
+                            {% endif %}
+
+
+                        </div>
+                        <!-- Unit officers data confirmation ends -->
+                    </div>
+                    <!-- Unit officials ends -->
+                </div>
+
+                <!-- Unit officials form ends -->
+
+                {% elif unit_registration_data.status == 'Unit Officials Completed' %}
+
+                <!-- UNit councilor form begins -->
+                <div class="row">
+                <!-- Unit members table begins -->
+                <div class="col-lg-7 col-md-12">
+                    <p><b>4.1 List of Unit Members</b></p>
+                    <div class="table-responsive">
+                        <table id="dataTable" class="table table-striped table-bordered" style="width:100%">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Full Name</th>
+                                    <th>Phone Number</th>
+                                    {% if unit_councilors_count != number_of_fields %}
+                                    <th>Add as Councilor</th>
+                                    {% endif %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for i in unit_members_councilor_sorted %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>
+                                        {{ i.name }}
+                                    </td>
+                                    <td>{{ i.number }}</td>
+                                    {% if unit_councilors_count != number_of_fields %}
+                                    <td>
+                                        <form method="post" action="{% url 'unit_councilors_form' %}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="name" value="{{ i.name }}">
+                                            <input type="hidden" name="phone" value="{{ i.number }}">
+                                            <button type="submit" class="btn btn-sm btn-primary">Add</button>
+                                        </form>
+                                    </td>
+                                    {% endif %}
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+        <!-- Unit members table ends -->
+                <br>
+        <!-- unit Counclils begins -->
+        <div class="col-lg-5 col-md-12">
+            <br>
+            <br>
+            <p><b>4.2 Details of Unit Councilors</b></p>
+            <p><i>Can add a maximum of {{ number_of_fields }} councilor(s)</i></p>
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Full Name</th>
+                            <th>Phone Number</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for i in unit_councilors %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ i.unit_member.name }}</td>
+                            <td>{{ i.unit_member.number }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <br>
+
+            <!-- unit council data confirmation -->
+                <div class="row" style="justify-content: end;">
+
+                {% if unit_councilors_count == number_of_fields %}
+
+                <p style="color: red;">
+                    You have added maximum number of allowed council member from your Unit. Please click on the 'Save & Next' button to proceed.
+                </p>
+
+                <form method="post" action="{% url 'back_to_unit_officials' %}">
+                    {% csrf_token %}
+                   <button type="submit" class="btn btn-sm btn-secondary">Back</button>&nbsp;&nbsp;
+                </form>
+
+                <form id="unitMembersFormSubmission" method="post" action="{% url 'unit_councils_confirmation' %}">
+                    {% csrf_token %}
+                    <button id="submitButton" type="submit" class="btn btn-sm btn-primary">Save & Next</button>
+                    </p>
+                </form>
+
+
+
+                {% else %}
+
+                <form method="post" action="{% url 'back_to_unit_officials' %}">
+                    {% csrf_token %}
+                   <button type="submit" class="btn btn-secondary">Back</button>&nbsp;&nbsp;
+                </form>
+
+                {% endif %}
+                <!-- unit officers data confirmation ends -->
+                </div>
+                <!-- unit officials ends -->
+                </div>
+                <!-- Unit councilor form ends -->
+                </div>
+                <!-- Unit councilor form ends -->
+
+            </div>
+
+            {% elif unit_registration_data.status == 'Unit Councilors Completed' %}
+
+            <form method="POST" action="{% url 'unit_declaration_form' %}">
+                {% csrf_token %}
+                <p><b>5. Declaration</b></p>
+
+                <div class="row">
+                    <p style="text-align: justify;">
+                        &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;I herby declare that all the above mentioned information given
+                        by me is true and correct to the
+                        best of my knowledge and belief. Also paying an amount of <span style="color:red;"> Rs. {{ total_amount }} /- </span><i>(include Unit registration
+                        fee of Rs. 100/- & Rs. {{ members_amount }} /- for {{ unit_members_count }} members)</i>. Kindly register the above unit and members for the year 2024-2025.
+                    </p>
+                </div>
+                <div class="row" style="justify-content: flex-end;">
+                    <button type="submit" class="btn btn-primary">Preview</button>&nbsp;&nbsp;
+                    </form>
+                    <form method="post" action="{% url 'back_to_unit_councils' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn btn-secondary">Back</button>
+                    </form>
+                </div>
+
+        </div>
+
+        {% elif unit_registration_data.status == 'Unit Decalartion Completed' %}
+        <!-- UNIT OFFICIALS PREVIEW BEGINS -->
+        <div class="row">
+            <div class="col-12 d-flex">
+        <h4><b>1. Unit Officials</b></h4>
+        &nbsp;&nbsp;<a href="{% url 'edit_unit_officials' %}" class="btn btn-sm btn-warning"><i class="fas fa-edit"></i></a>
+        </div>
+            <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th scope="col"></th>
+                        <th scope="col">Full Name</th>
+                        <th scope="col">Phone Number</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><b>President</b></td>
+                        <td>{{ unit_officials.president_designation }} {{ unit_officials.president_name }}</td>
+                        <td>+91 {{ unit_officials.president_phone }}</td>
+                    </tr>
+                    <tr>
+                        <td><b>Vice President</b></td>
+                        <td>{{ unit_officials.vice_president_name }}</td>
+                        <td>+91 {{ unit_officials.vice_president_phone }}</td>
+                    </tr>
+                    <tr>
+                        <td><b>Secretary</b></td>
+                        <td>{{ unit_officials.secretary_name }}</td>
+                        <td>+91 {{ unit_officials.secretary_phone }}</td>
+                    </tr>
+                    <tr>
+                        <td><b>Joint Secretary</b></td>
+                        <td>{{ unit_officials.joint_secretary_name }}</td>
+                        <td>+91 {{ unit_officials.joint_secretary_phone }}</td>
+                    </tr>
+                    <tr>
+                        <td><b>Treasurer</b></td>
+                        <td>{{ unit_officials.treasurer_name }}</td>
+                        <td>+91 {{ unit_officials.treasurer_phone }}</td>
+                    </tr>
+                </tbody>
+            </table>
+            </div>
+        </div>
+        <!-- UNIT OFFICIALS PREVIEW ENDS -->
+        <br>
+        <br>
+        <!-- UNIT COUNCILORS PREVIRE BEGINS -->
+        <div class="row">
+            <p><b>
+                    <h4>2. Councilors</h4>
+                </b></p>
+
+                <p style="text-align: right;"> &nbsp;&nbsp;&nbsp; <a href="{% url 'edit_unit_councilors' %}" class="btn btn-sm btn-warning"><i class="fas fa-edit"></i></a></p>
+            <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">Full Name</th>
+                        <th scope="col">Phone Number</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for i in unit_councilors %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{i.unit_member.name }}</td>
+                        <td>+91 {{ i.unit_member.number }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            </div>
+        </div>
+        <!-- UNIT COUNCILORS PREVIEW ENDS -->
+        <br>
+        <br>
+        <!-- UNIT MEMBERS PREVIEW BEGINS -->
+        <div class="row">
+            <p><b>
+                    <h4>3. Unit Members</h4>
+                </b></p>
+                <p style="text-align: right;"> &nbsp;&nbsp;&nbsp; <a href="{% url 'add_additional_member' %}" class="btn btn-sm btn-primary"><i class="fas fa-plus"></i></a></p>
+                <div class="table-responsive">
+            <table id ="dataTable" class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">Full Name</th>
+                        <th scope="col">Gender</th>
+                        <th scope="col">Phone Number</th>
+                        <th scope="col">Date of Birth</th>
+                        <th scope="col">Qualification / Job</th>
+                        <th scope="col">Blood Group</th>
+                        <th scope="col">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for i in unit_members %}
+                    <tr>
+                        <td>{{forloop.counter}}</td>
+                        <td>{{i.name }}</td>
+                        <td>{{i.gender }}</td>
+                        <td>+91 {{ i.number }}</td>
+                        <td>{{i.dob }}</td>
+                        <td>{{ i.qualification }}</td>
+                        <td>{{i.blood_group }}</td>
+                        <td>
+                            <a href="{% url 'edit_unit_members' i.id %}" class="btn btn-sm btn-warning" title="Edit this unit member"><i class="fas fa-edit"></i></a>&nbsp;
+                            <a href="{% url 'remove_unit_member' i.id %}" class="btn btn-sm btn-danger" title="Remove this unit member"><i class="fas fa-trash"></i></a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <!-- UNIT MEMBERS PREVIEW ENDS -->
+
+        {% if unit_officials.vice_president_name == '' or unit_officials.secretary_name == '' or unit_officials.joint_secretary_name == '' or unit_officials.treasurer_name == '' %}
+        <br>
+        <br>
+        <p style="text-align: justify; color:red;">
+            Please verify all details. You are missing one of unit officials data.
+        </p>
+        {% elif  unit_councilors_count != number_of_fields %}
+        <br>
+        <br>
+        <p style="text-align: justify; color:red;">
+            Please verify all details. There is a mismatch in Unit Councilors Data. Please Verify.
+        </p>
+{% else %}
+<br>
+        <br>
+        <form id="registrationForm" method = "post" action="{% url 'finish_registration' %}">
+            {% csrf_token %}
+            <br>
+        <br>
+        <p style="text-align: justify;">
+            Please verify all details. If you are verfied all details click finish to complete the registration
+        </p>
+
+        <button type="button" onclick="confirmSubmit()" class="btn btn-primary">Finish Registration</button>
+        </form>
+
+        {% endif %}
+
+        </div>
+        <br>
+
+        {% else %}
+    <div class="row">
+
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    function confirmSubmit() {
+        if (confirm("Are you sure you want to finish the registration? Please verify all details once again. Make sure everything is correct before you click 'OK'")) {
+            // If user confirms, submit the form
+            document.getElementById("registrationForm").submit();
+        } else {
+            // If user cancels, do nothing
+            return false;
+        }
+    }
+</script>
+
+<script>
+    document.getElementById("treasurerDoB").addEventListener("change", function() {
+        var inputDate = new Date(this.value);
+        var minDate = new Date('1989-06-30');
+        var maxDate = new Date('2010-06-30');
+
+        if (inputDate < minDate || inputDate > maxDate) {
+            alert("Date of birth must be between June 30, 1989 and June 30, 2010.");
+            this.value = ''; // Clear the input field
+        }
+    });
+</script>
+
+<script>
+
+    function formatDate(dateString) {
+        var date = new Date(dateString);
+
+        // Get the year, month, and day components
+        var year = date.getFullYear();
+        var month = String(date.getMonth() + 1).padStart(2, '0'); // Adding 1 to month because JavaScript months are zero-based
+        var day = String(date.getDate()).padStart(2, '0');
+
+        // Construct the formatted date string in "YYYY-MM-DD" format
+        return year + '-' + month + '-' + day;
+    }
+
+    // Set the value of the input field after converting the date format
+    document.addEventListener("DOMContentLoaded", function() {
+        var dobInput = document.getElementById("treasurerDoB");
+        dobInput.value = formatDate("{{ unit_member_data.dob }}");
+    });
+    </script>
+
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+
+<!-- DataTables JS -->
+<script src="https://cdn.datatables.net/1.10.24/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.10.24/js/dataTables.bootstrap4.min.js"></script>
+<script>
+    $(document).ready(function () {
+        // Initialize DataTable
+        $('#dataTable').DataTable();
+
+        // Add event listener for search button
+        $('#searchBtn').on('click', function () {
+            $('#dataTable').DataTable().search($('#searchInput').val()).draw();
+        });
+    });
+</script>
+
+
+{% endblock %}

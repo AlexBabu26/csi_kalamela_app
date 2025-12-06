@@ -1,0 +1,37 @@
+{% load static %}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<div class="header">
+   <ul class="nav user-menu">
+      <li class="nav-item dropdown has-arrow">
+         <a href="#" class="dropdown-toggle nav-link" data-toggle="dropdown">
+            <b style="color: black;">User: {{ request.user.clergy_district.name }}</b>
+         </a>
+         <div class="dropdown-menu">
+            <div class="user-header">
+               <div class="user-text">
+                  <p class="text-muted mb-0">Change Password</p>
+               </div>
+            </div>
+            <a class="dropdown-item" href="{% url 'kalamela_logout' %}">Logout</a>
+         </div>
+      </li>
+   </ul>
+   <br>
+   <!-- Events Dropdown Menu -->
+   <div class="nav-item dropdown">
+      <a href="#" class="dropdown-toggle nav-link" data-toggle="dropdown">
+         <span class="bi bi-lg bi-list" style="color:#020202;"></span>
+         Menu
+      </a>
+      <div class="dropdown-menu">
+         {% if not kalamela_payment %}
+         <a class="dropdown-item" href="{% url 'kalamela_official_home_page' %}">Home</a>
+         <a class="dropdown-item" href="{% url 'kalamela_official_view_individual_participants_list' %}">Individual Event Participants</a>
+         <a class="dropdown-item" href="{% url 'kalamela_official_view_group_participants_list' %}">Group Events Participants</a>
+         <a class="dropdown-item" href="{% url 'kalamela_official_view_events_preview' %}">All Events Preview</a>
+         {% else %}
+         <a class="dropdown-item" href="{% url 'kalamela_official_view_events_preview' %}">All Events Preview</a>
+         {% endif %}
+      </div>
+   </div>
+</div>

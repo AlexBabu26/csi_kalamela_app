@@ -1,0 +1,70 @@
+{% extends 'Admin/admin_base.html' %}
+{% block content %}
+{% load static %}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-table">
+                <div class="card-body">
+                    <!-- Unit Member details started -->
+                    <p><b>1.1 View Unit Officials</b></p>
+                    <div class="table-responsive">
+                        <table id="" class="table table-striped table-bordered" style="width:100%">
+                            <thead>
+                                    <th>Designation</th>
+                                    <th>Full Name</th>
+                                    <th>Contact Number</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>President</td>
+                                    <td>{{ unit_officials.president_designation }}&nbsp;
+                                    {{ unit_officials.president_name }}</td>
+                                    <td>+91 {{ unit_officials.president_phone }}</td>
+                                </tr>
+                                <tr>
+                                    <td>Vice President</td>
+                                    <td>{{ unit_officials.vice_president_name }}</td>
+                                    <td>+91 {{ unit_officials.vice_president_phone }}</td>
+                                </tr>
+                                <tr>
+                                    <td>Secretary</td>
+                                    <td>{{ unit_officials.secretary_name }}</td>
+                                    <td>+91 {{ unit_officials.secretary_phone }}</td>
+                                </tr>
+                                <tr>
+                                    <td>Joint Secretary</td>
+                                    <td>{{ unit_officials.joint_secretary_name }}</td>
+                                    <td>+91 {{ unit_officials.joint_secretary_phone }}</td>
+                                </tr>
+                                <tr>
+                                    <td>Treasurer</td>
+                                    <td>{{ unit_officials.treasurer_name }}</td>
+                                    <td>+91 {{ unit_officials.treasurer_phone }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    $(document).ready(function () {
+        // Initialize DataTable
+        $('#dataTable').DataTable();
+
+        // Add event listener for search button
+        $('#searchBtn').on('click', function () {
+            $('#dataTable').DataTable().search($('#searchInput').val()).draw();
+        });
+    });
+</script>
+
+
+
+{% endblock %}

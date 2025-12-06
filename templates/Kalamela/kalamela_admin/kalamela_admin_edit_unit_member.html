@@ -1,0 +1,43 @@
+{% extends 'Kalamela/kalamela_admin/kalamela_admin_base.html' %}
+{% block content %}
+{% load static %}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-table">
+                <div class="card-body">
+                    <!-- Unit Member details started -->
+                    <p><b>Update Data for {{ unit_member.name }} from {{ unit_member.registered_user.unit_name.name }}</b></p>
+                    </p>
+                    <div class="table-responsive">
+                        <div class="form-group">
+                        <form method="POST">
+                            {% csrf_token %}
+                            {{ form.as_p }}
+                            <button type="submit" class="btn btn-sm btn-primary">Update</button>
+                        </form>
+                    </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        // Initialize DataTable
+        $('#dataTable').DataTable();
+
+        // Add event listener for search button
+        $('#searchBtn').on('click', function () {
+            $('#dataTable').DataTable().search($('#searchInput').val()).draw();
+        });
+    });
+</script>
+
+
+
+{% endblock %}

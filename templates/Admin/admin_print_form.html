@@ -1,0 +1,353 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ml">
+
+<head>
+    <meta charset="UTF-8">
+    <title>CSI Madhya Kerala Diocesan Youth Movement - Unit Registration Form</title>
+    <!-- <link rel="stylesheet" href="{% static 'assets/css/print_style.css'%}"> -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            margin: 20px;
+        }
+
+
+        h3 {
+            text-align: left;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px; /* Avoid breaking tables within a page */
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+            width: fit-content;
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+
+        tr{
+            page-break-inside: avoid;
+            page-break-before: auto;
+            page-break-after: auto;
+        }
+
+        img {
+            object-fit: contain;
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header img {
+            width: 75px;
+            height: 75px;
+        }
+
+        .header-title {
+            text-align: center;
+        }
+
+        .header-title b {
+            display: block;
+        }
+
+        .header-title .youth-movement {
+            font-size: 22px;
+        }
+
+        .header-title .csi-diocese {
+            font-size: 16px;
+        }
+
+        .form-row {
+            margin-bottom: 10px;
+        }
+
+        .form-row label {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .form-row input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+        }
+
+        .declaration {
+            page-break-inside: avoid;
+            margin-top: 20px;
+        }
+
+        .signature-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .signature-section div {
+            text-align: center;
+        }
+
+        .instructions {
+            margin-top: 20px;
+        }
+
+        .instructions p {
+            margin: 5px 0;
+        }
+
+        .download-button {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .section{
+            page-break-inside: avoid;
+        }
+
+
+        .print-button {
+            display: block;
+            text-align: center;
+            margin-top: 20px auto;
+            font-size: 20px;
+        }
+
+        @media print {
+            .print-button {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container" id="form-content">
+        <div style="text-align: right;">
+            <table style="width: fit-content;">
+                <tr>
+                    <th>Unit Registration Number: {{ unit_officials.registered_user.username }}</th>
+                </tr>
+            </table>
+        </div>
+
+        <div class="header">
+            <img src="{% static 'assets/form_logo/2_YOUTH_LOGO.png' %}">
+            <div class="header-title">
+                <b class="youth-movement">YOUTH MOVEMENT</b>
+                <b class="csi-diocese">CSI MADHYA KERALA DIOCESE</b>
+                <br>
+                <b>UNIT REGISTRATION FORM</b>
+            </div>
+            <img src="{% static 'assets/form_logo/1_CSI_INDIA_LOGO.png' %}">
+        </div>
+<br>
+        <div class="section">
+            <h3>UNIT DETAILS</h3>
+            <div class="form-row">
+                <label for="clergy_district">Clergy District</label>
+                <input type="text" value="{{ unit_officials.registered_user.unit_name.clergy_district.name }}" readonly>
+            </div>
+            <div class="form-row">
+                <label for="unit_name">Unit Name</label>
+                <input type="text" id="unit_name" name="unit_name" value="{{ unit_officials.registered_user.unit_name.name }}" readonly>
+            </div>
+            <div class="form-row">
+                <label for="registration_year">Registration Year</label>
+                <input type="text" id="registration_year" value="{{ unit_details.registation_year }}" readonly
+                    name="registration_year">
+            </div>
+            <div class="form-row">
+                <label for="no_of_members">No of Members</label>
+                <input type="text" id="no_of_members" value="{{ members_count }}" readonly name="no_of_members">
+            </div>
+        </div>
+<br>
+        <div class="section">
+            <h3>UNIT OFFICIALS</h3>
+            <table>
+                <tr>
+                    <th>Designation</th>
+                    <th>Name</th>
+                    <th>Contact No.</th>
+                </tr>
+                <tr>
+                    <td>President</td>
+                    <td>{{ unit_officials.president_designation }} {{ unit_officials.president_name }}</td>
+                    <td>{{ unit_officials.president_phone }}</td>
+                </tr>
+                <tr>
+                    <td>Vice President</td>
+                    <td>{{ unit_officials.vice_president_name }}</td>
+                    <td>{{ unit_officials.vice_president_phone }}</td>
+                </tr>
+                <tr>
+                    <td>Secretary</td>
+                    <td>{{ unit_officials.secretary_name }}</td>
+                    <td>{{ unit_officials.secretary_phone }}</td>
+                </tr>
+                <tr>
+                    <td>Joint Secretary</td>
+                    <td>{{ unit_officials.joint_secretary_name }}</td>
+                    <td>{{ unit_officials.joint_secretary_phone }}</td>
+                </tr>
+                <tr>
+                    <td>Treasurer</td>
+                    <td>{{ unit_officials.treasurer_name }}</td>
+                    <td>{{ unit_officials.treasurer_phone }}</td>
+                </tr>
+            </table>
+        </div>
+<br>
+<br>
+        <div class="section">
+            <h3>COUNCILORS</h3>
+            <table class="councilor-list">
+                <tr>
+                    <th style="width: fit-content;">No.</th>
+                    <th>Name</th>
+                    <th>Contact No.</th>
+                </tr>
+                {% for i in unit_councilors %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{i.unit_member.name }}</td>
+                    <td>+91 {{ i.unit_member.number }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+        <br>
+        <br>
+        <div class="unit-members member-list">
+
+            <table>
+                <h3>UNIT MEMBERS</h3>
+                <tr>
+                    <th style="width: fit-content;">No.</th>
+                    <th>Name</th>
+                    <th>Gender</th>
+                    <th style="width: 150px;">DOB</th>
+                    <th>Contact No.</th>
+                    <th>Qualification</th>
+                    <th>Blood<br>Group</th>
+                </tr>
+                {% for i,age in unit_members_data.items %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ i.name }}</td>
+                    <td>{{ i.gender }}</td>
+                    <td>{{ i.dob | date:"d-m-Y" }}<br>Age: {{ age }}</td>
+                    <td>+91 {{ i.number }}</td>
+                    <td>{{ i.qualification }}</td>
+                    <td>{{ i.blood_group|default_if_none:'' }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+<br>
+        <div class="section declaration">
+            <h3>DECLARATION</h3>
+            <p>
+                I hereby declare that all the above-mentioned information provided by me is true and accurate to the best of my knowledge and belief. Additionally, I am submitting a payment of Rs.{{ total_amount }} /- <i>(incl. unit reg. fee - Rs.100/- & Rs.10/- for {{ members_count }} members) </i>. Please register the above unit and its members for the year 2024-2025.
+            </p>
+            <div class="section signature-section">
+                <div>
+                    <br>
+                <br>
+                <br>
+                    <label for="date">Date: </label>
+                    <br>
+                    <br>
+                    <label for="place">Place: </label>
+                </div>
+                <div>
+                    <br>
+                <br>
+                <br>
+                    <label for="place"><i>(seal)</i></label>
+                </div>
+                <div>
+                    <br>
+                <br>
+                <br>
+                    <p>Signature of Unit President</p>
+                    <p><i>(Vicar/Catechist/ Reader)</i></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- <div class="section signature-section">
+            <div>
+                <br>
+            <br>
+            <br>
+                <label for="date">Date: </label>
+                <br>
+                <br>
+                <label for="place">Place: </label>
+            </div>
+            <div>
+                <br>
+            <br>
+            <br>
+                <label for="place"><i>(seal)</i></label>
+            </div>
+            <div>
+                <br>
+            <br>
+            <br>
+                <p>Signature of Unit President</p>
+                <p><i>(Vicar/Catechist/ Reader)</i></p>
+            </div>
+        </div> -->
+<br>
+        <div class="section instructions">
+            <h3>INSTRUCTIONS</h3>
+            <p>SUBMIT the hard copy of the generated form to the Youth Office before 30th of June 2024 by post or in person.</p>
+            <p>Form should be duly signed by the Unit President (Vicar/Catechist/ Reader).</p>
+            <p>If there is any Manipulation or Over writing in the submitted form, form and unit registration will be terminated.</p>
+            <p>
+                <br>
+            <br>
+            <br>
+                Postal Address: <br>
+                THE GENERAL SECRETARY<br>
+                HEADQUARTERS CSI MKD YOUTH MOVEMENT<br>
+                CSI YOUTH CENTRE CHANGANASSERY<br>
+                KOTTAYAM KERALA - 686101
+            </p>
+        </div>
+
+        <script>
+            function printPage() {
+                window.print();
+            }
+        </script>
+
+        <button class="print-button" onclick="printPage()">Click to Print Form</button>
+    </div>
+
+</body>
+
+</html>

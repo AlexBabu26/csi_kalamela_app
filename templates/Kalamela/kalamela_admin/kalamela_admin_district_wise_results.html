@@ -1,0 +1,51 @@
+{% extends 'Kalamela/kalamela_admin/kalamela_admin_base.html' %}
+{% block content %}
+{% load static %}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-table">
+                <div class="card-body">
+                    <p><b>View Unit wise Point Distributions</b>
+                    </p>
+                    <div class="table-responsive">
+                        {% for unit, score_cards in results_dict.items %}
+                        <br>
+                        <h4>{{ unit.name }} Results</h4>
+                        <table class="table table-striped ">
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Participant Name</th>
+                                    <th>Event</th>
+                                    <th>Total Points</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for score_card in score_cards %}
+                                {% for entry in score_card.district_resuts %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>{{ entry.participant.name }}</td>
+                                    <td>{{ entry.event_participation.individual_event.name }}</td>
+                                    <td>{{ entry.total_points }}</td>
+                                </tr>
+                                {% endfor %}
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        {% endfor %}
+                    </div>
+                    <br>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+{% endblock %}

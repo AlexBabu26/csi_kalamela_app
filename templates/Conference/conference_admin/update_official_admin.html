@@ -1,0 +1,27 @@
+{% extends 'Conference/conference_admin/conference_admin_base.html' %}
+{% block content %}
+{% load static %}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-table">
+                <div class="card-body">
+                    <p><b>Update District Official Details for {{ district_official.first_name }}</b></p>
+
+                     <!-- New Form for Updating Conference Details -->
+                    <form method="POST">
+                        {% csrf_token %}
+                        {{ form.as_p }}
+                        <button type="submit" class="btn btn-primary">Update Officials Data</button>
+                    </form>
+                    <!-- End of New Form -->
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+{% endblock %}

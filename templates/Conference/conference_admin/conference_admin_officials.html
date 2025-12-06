@@ -1,0 +1,74 @@
+{% extends 'Conference/conference_admin/conference_admin_base.html' %}
+{% block content %}
+{% load static %}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-table">
+                <div class="card-body">
+                    <!-- Unit Member details started -->
+                    <p><b>View Officials Details</b></p>
+                    <div class="table-responsive">
+                        <table id="dataTable" class="table table-striped table-bordered" style="width:100%">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Conference</th>
+                                    <th>Name</th>
+                                    <th>District</th>
+                                    <th>Phone Number</th>
+                                    <th>Allowed Deligates</th>
+                                    <th>Edit</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for i in district_officials %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>{{ i.conference.title }}</td>
+                                    <td>{{ i.first_name }} {{ i.last_name }}</td>
+                                    <td>{{ i.clergy_district.name }}</td>
+                                    <td>{{ i.phone_number }}</td>
+                                    <td>
+                                        Officials: {{ i.conference_official_count }}
+                                        <br>
+                                        Members: {{ i.conference_member_count }}
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'update_district_official' i.id %}" class="btn btn-sm btn-warning" title="edit data">
+                                            <i class="fas fa-pencil-alt"></i>
+                                        </a>
+                                        &nbsp;
+                                        <a href="{% url 'delete_district_official' i.id %}" class="btn btn-sm btn-danger" title="remove data">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    $(document).ready(function () {
+        // Initialize DataTable
+        $('#dataTable').DataTable();
+
+        // Add event listener for search button
+        $('#searchBtn').on('click', function () {
+            $('#dataTable').DataTable().search($('#searchInput').val()).draw();
+        });
+    });
+</script>
+
+
+
+{% endblock %}

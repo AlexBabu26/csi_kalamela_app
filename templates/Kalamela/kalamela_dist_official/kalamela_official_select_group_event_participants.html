@@ -1,0 +1,325 @@
+{% extends 'Kalamela/kalamela_dist_official/kalamela_official_base.html' %}
+{% block content %}
+{% load static %}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-table">
+                <div class="card-body">
+                    <p><b>Select Participants for {{ event.name }} </b>
+                        {% if unit_name %}
+                        ({{ unit_name }}) &nbsp;
+                        {% endif %}
+
+                        <a class="btn btn-sm btn-link" data-toggle="collapse" href="#collapseExample" role="button"
+                            aria-expanded="false" aria-controls="collapseExample">
+                            Choose Unit
+                        </a>
+                    <div class="collapse" id="collapseExample">
+                        <div class="card" style="width: 16rem;">
+                            <ul class="list-group list-group-flush">
+                                {% for unit in units %}
+                                <li class="list-group-item">
+                                    <form method="post"
+                                        action="{% url 'kalamela_official_select_group_event_participants' %}">
+                                        {% csrf_token %}
+                                        <input type="hidden" value="{{ unit.id }}" name="unit_id">
+                                        <input type="hidden" value="{{ event.id }}" name="event_id">
+                                        <button type="submit" class="btn btn-sm btn-link">
+                                            <i class="bi bi-arrow-right-square-fill"></i> &nbsp; {{ unit.name }}
+                                        </button>
+                                    </form>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                    </p>
+                    <p style="text-align: right;">
+                        <button class="btn btn-sm btn-primary" id="preview-selection" data-bs-toggle="modal"
+                            data-bs-target="#selectedUsersModal">
+                            Preview Selection
+                        </button>
+                    </p>
+                    {% if unit_name %}
+                    <div class="table-responsive">
+                        <table id="dataTable" class="table table-striped table-bordered" style="height:100%">
+                            <thead>
+                                <tr>
+                                    <th><span class="bi bi-bookmark-check"></span></th>
+                                    <th>Name</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for i in unit_members %}
+                                <tr>
+                                    <td>
+                                        <input type="checkbox" class="unit-member-checkbox" value="{{ i.id }}">
+                                    </td>
+                                    <td>
+                                        <b>{{ i.name }}</b>
+                                        <p></p>
+                                        <span class="me-2">
+                                            <i class="bi bi-gender-ambiguous"></i>
+                                        </span>&nbsp;
+                                        {% if i.gender == 'M' %}
+                                        <span>Male</span>
+                                        {% else %}
+                                        <span>Female</span>
+                                        {% endif %}
+                                        <br>
+                                        <span class="me-2">
+                                            <i class="bi bi-cake"></i>
+                                        </span>&nbsp;
+                                        <span>{{ i.dob }}</span>
+                                        <br>
+                                        <span class="me-2">
+                                            <i class="bi bi-person"></i>
+                                        </span>&nbsp;
+                                        <span>{{ i.registered_user.unit_name.name }}</span>
+                                        <br>
+                                        <span class="me-2">
+                                            <i class="bi bi-people"></i>
+                                        </span>&nbsp;
+                                        <span>{{ i.registered_user.unit_name.clergy_district.name }}</span>
+                                        <br>
+                                        <a href="tel:+91{{ i.number }}"
+                                            class="d-flex align-items-center mb-3 text-decoration-none text-dark">
+                                            <span class="me-2">
+                                                <i class="bi bi-telephone"></i>
+                                            </span>&nbsp;
+                                            <span>+91 {{ i.number }}</span>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+
+                    </div>
+                    {% else %}
+                    <b>No Units Selected</b>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <!-- Modal for showing selected users -->
+        <div class="modal fade" id="selectedUsersModal" tabindex="-1" aria-labelledby="selectedUsersModalLabel"
+            aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="selectedUsersModalLabel">Selected Users</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span
+                                class="bi bi-x"></span></button>
+                    </div>
+                    <div class="modal-body">
+                        <ul id="selectedUsersList" class="list-group">
+                            <!-- Selected users will be dynamically inserted here -->
+                        </ul>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-sm btn-primary" id="confirm-selection">Confirm and
+                            Submit</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <p style="text-align: right;">
+
+        </p>
+
+    </div>
+</div>
+
+
+
+<script>
+    $(document).ready(function () {
+        // Initialize DataTable
+        $('#dataTable').DataTable();
+
+        // Add event listener for search button
+        $('#nameSearch, #unitSearch').on('keyup', function () {
+            var nameSearch = $('#nameSearch').val().toLowerCase();
+            var unitSearch = $('#unitSearch').val().toLowerCase();
+
+            // Apply custom search logic
+            table.rows().every(function () {
+                var row = this.node();  // Get current row element
+                var nameColumnText = $(row).find('td:eq(1)').text().toLowerCase();  // Column 1 is Name
+                var unitColumnText = $(row).find('td:eq(1)').text().toLowerCase();  // Column 1 is Unit Name (or wherever unit info is)
+
+                // Check if both Name and Unit Name match the search input
+                if (nameColumnText.indexOf(nameSearch) > -1 && unitColumnText.indexOf(unitSearch) > -1) {
+                    $(row).show();  // Show the row if it matches both filters
+                } else {
+                    $(row).hide();  // Hide the row if it does not match
+                }
+            });
+
+            // Redraw the table (this is optional since we are manually showing/hiding rows)
+            // table.draw();
+        });
+    });
+</script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const previewButton = document.getElementById("preview-selection");
+        const confirmButton = document.getElementById("confirm-selection");
+        const selectedUsersList = document.getElementById("selectedUsersList");
+        const table = $('#dataTable').DataTable();
+
+        const maxAllowedLimit = "{{ event.max_allowed_limit }}";
+        const minAllowedLimit = "{{ event.min_allowed_limit }}";
+        const remaingSlot = "{{ rem_slot }}";
+        const unitWiseParticipants = "{{ unit_wise_particpants_count }}"
+
+        // Store selected users globally for tracking
+        let selectedUserIds = [];
+
+        // Event listener for Preview Selection button
+        previewButton.addEventListener("click", function () {
+            // Clear the list first
+            selectedUsersList.innerHTML = "";
+            selectedUserIds = []; // Reset the selected users
+
+            // Get all selected checkboxes
+            const selectedRows = table.$(".unit-member-checkbox:checked").closest("tr");
+
+            // Populate the modal with selected user names
+            if (selectedRows.length === 0) {
+                selectedUsersList.innerHTML = '<li class="list-group-item">No users selected.</li>';
+                return;
+            }
+
+            selectedRows.each(function () {
+                const id = $(this).find(".unit-member-checkbox").val(); // Get user ID
+                const name = $(this).find("td:nth-child(2) b").text(); // Get the user's name
+
+                // Add user ID to the global list
+                selectedUserIds.push(id);
+
+                // Create list item
+                const listItem = document.createElement("li");
+                listItem.className = "list-group-item d-flex justify-content-between align-items-center";
+                listItem.dataset.userId = id; // Set user ID to the list item
+
+                // Add name text
+                listItem.innerHTML = `
+                    <span>${name}</span>
+                    <button class="btn btn-sm btn-danger delete-user-btn">Remove</button>
+                `;
+
+                // Append list item to the modal list
+                selectedUsersList.appendChild(listItem);
+            });
+
+            // Attach delete button functionality
+            attachDeleteButtonListeners();
+        });
+
+        // Attach event listeners to all delete buttons
+        function attachDeleteButtonListeners() {
+            const deleteButtons = document.querySelectorAll(".delete-user-btn");
+            deleteButtons.forEach((button) => {
+                button.addEventListener("click", function () {
+                    const listItem = this.parentElement;
+                    const userId = listItem.dataset.userId;
+
+                    // Remove user ID from the selectedUserIds array
+                    selectedUserIds = selectedUserIds.filter((id) => id !== userId);
+
+                    // Uncheck the checkbox in the data table
+                    table.$(`.unit-member-checkbox[value='${userId}']`).prop("checked", false);
+
+                    // Remove the list item from the modal
+                    listItem.remove();
+
+                    // If no users remain, display placeholder text
+                    if (selectedUserIds.length === 0) {
+                        selectedUsersList.innerHTML = '<li class="list-group-item">No users selected.</li>';
+                    }
+                });
+            });
+        }
+
+        // Event listener for Confirm and Submit button
+        confirmButton.addEventListener("click", function () {
+            // Validation based on dynamic limits
+
+            if (unitWiseParticipants != 0) {
+                if (selectedUserIds.length > remaingSlot) {
+                    alert(`You cannot select more than ${remaingSlot} members.`);
+                    return;
+                }
+                else {
+                    if (selectedUserIds.length > maxAllowedLimit) {
+                        alert(`You cannot select more than ${maxAllowedLimit} members.`);
+                        return;
+                    }
+                    if (remaingSlot >= maxAllowedLimit) {
+                        if (selectedUserIds.length < minAllowedLimit) {
+                            alert(`Please select at least ${minAllowedLimit} members.`);
+                            return;
+                        }
+                    }
+                }
+            }
+
+            else {
+                if (selectedUserIds.length > maxAllowedLimit) {
+                    alert(`You cannot select more than ${maxAllowedLimit} members.`);
+                    return;
+                }
+                if (remaingSlot >= maxAllowedLimit) {
+                    if (selectedUserIds.length < minAllowedLimit) {
+                        alert(`Please select at least ${minAllowedLimit} members.`);
+                        return;
+                    }
+                }
+            }
+
+
+
+            // Sending selected IDs to the backend
+            fetch("{% url 'kalamela_official_add_group_event_participant' %}", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": "{{ csrf_token }}",
+                },
+                body: JSON.stringify({
+                    event_id: "{{ event.id }}",
+                    unit_id:"{{ unit_id }}",
+                    unit_member_ids: selectedUserIds,
+                }),
+            })
+                .then((response) => response.json())  // Convert response to JSON
+                .then((data) => {
+                    if (data.success) {
+                        alert(data.message);  // Display success message
+                        window.location.href = "{% url 'kalamela_official_view_group_participants_list' %}"; // Redirect to the target URL
+                    } else {
+                        alert(data.message);  // Display the error message from backend
+                    }
+                })
+                .catch((error) => {
+                    console.error("Error:", error);
+                    alert("An unexpected error occurred. Please try again later.");
+                });
+
+            // Hide the modal after submission
+            $('#selectedUsersModal').modal('hide');
+        });
+    });    
+</script>
+
+
+
+
+
+{% endblock %}

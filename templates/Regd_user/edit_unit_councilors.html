@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% block content %}
+{% load static %}
+
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-table">
+                <div class="card-body">
+                    <!-- Unit councilor form begins -->
+                    <div class="row">
+                        <!-- Unit members table begins -->
+                        <div class="col-12 col-md-7 mb-4">
+                            <p><b>List of Unit Members</b></p>
+                            <p><i></i></p>
+                            <div class="table-responsive">
+                                <table id="dataTable" class="table table-striped table-bordered" style="width:100%">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Full Name</th>
+                                            <th>Phone Number</th>
+                                            {% if unit_councilors_count != number_of_fields %}
+                                            <th>Add as Councilor</th>
+                                            {% endif %}
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for i in unit_members %}
+                                        <tr>
+                                            <td>{{ forloop.counter }}</td>
+                                            <td>
+                                                {{ i.name }}
+                                            </td>
+                                            <td>{{ i.number }}</td>
+                                            {% if unit_councilors_count != number_of_fields %}
+                                            <td>
+                                                <a href="{% url 'update_unit_councilors' i.id %}" class="btn btn-sm btn-primary">Add</a>
+                                            </td>
+                                            {% endif %}
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <!-- Unit members table ends -->
+                        <!-- unit officials begins -->
+                        <div class="col-12 col-md-5">
+                            <!-- Unit officials form begins -->
+                            <p><b>Details of Unit Councilors</b></p>
+                            <p><i>Can add a maximum of {{ number_of_fields }} councilor(s)</i></p>
+                            {% if unit_councilors %}
+                            <div class="table-responsive">
+                                <table class="table table-striped table-bordered" style="width:100%">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Full Name</th>
+                                            <th>Phone Number</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for i in unit_councilors %}
+                                        <tr>
+                                            <td>{{ forloop.counter }}</td>
+                                            <td>{{ i.unit_member.name }}</td>
+                                            <td>{{ i.unit_member.number }}</td>
+                                            <td><a href="{% url 'remove_unit_councilor' i.id %}" class="btn btn-sm btn-danger">Remove</a></td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% else %}
+                            <p style="text-align: center; color:red;">Please Select Councilor From the Members List</p>
+                            {% endif %}
+                            <br>
+                            <!-- unit council data confirmation -->
+                            {% if unit_councilors_count == number_of_fields %}
+                            <div class="row" style="justify-content: flex-end;">
+                                <p style="color: red;">
+                                    You have added the maximum number of allowed council members from your Unit. Please click on the 'Save' button to proceed.
+                                </p>
+                                <a href="{% url 'application_form' %}" class="btn btn-sm btn-secondary">Back</a>&nbsp;&nbsp;
+
+
+                                <a href="{% url 'application_form' %}" class="btn btn-sm btn-primary">Save</a>
+
+                            </div>
+                            </div>
+                            <br>
+                            {% endif %}
+                            <!-- unit officers data confirmation ends -->
+                        </div>
+                        <!-- unit officials ends -->
+                    </div>
+                    <!-- Unit councilor form ends -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<script>
+    document.getElementById("treasurerDoB").addEventListener("change", function () {
+        var inputDate = new Date(this.value);
+        var minDate = new Date('1989-06-30');
+        var maxDate = new Date('2010-06-30');
+
+        if (inputDate < minDate || inputDate > maxDate) {
+            alert("Date of birth must be between June 30, 1989 and June 30, 2010.");
+            this.value = ''; // Clear the input field
+        }
+    });
+</script>
+
+
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+
+<!-- DataTables JS -->
+<script src="https://cdn.datatables.net/1.10.24/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.10.24/js/dataTables.bootstrap4.min.js"></script>
+<script>
+    $(document).ready(function () {
+        // Initialize DataTable
+        $('#dataTable').DataTable();
+
+        // Add event listener for search button
+        $('#searchBtn').on('click', function () {
+            $('#dataTable').DataTable().search($('#searchInput').val()).draw();
+        });
+    });
+</script>
+
+
+{% endblock %}

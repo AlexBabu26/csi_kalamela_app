@@ -1,0 +1,175 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ml">
+
+<head>
+    <meta charset="UTF-8">
+    <title>CSI Madhya Kerala Diocesan Youth Movement - Kalamela Registration Form</title>
+    <link rel="stylesheet" href="{% static 'assets/css/print_style.css'%}">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+
+<body>
+    <div class="container" id="form-content">
+        <p style="text-align: right;">
+        <table style="width:fit-content;">
+            <tr>
+                <th>District: {{ request.user.clergy_district.name }}</th>
+            </tr>
+        </table>
+        <br>
+        <br>
+        <div class="row" style="display: flex; justify-content: space-between;">
+            <img src="{% static 'assets/form_logo/2_YOUTH_LOGO.png' %}" height="75" width="75">
+            <p style="text-align: center;">
+                <span style="font-size: 16px;"></span><b>CSI MADHYA KERALA DIOCESE</b><br>
+                <span style="font-size: 22px;"><b>YOUTH MOVEMENT</b></span><br><br><br>
+                <span style="font-size: 18px;"><b>KALAMELA REGISTRATION FORM</b></span>
+            </p>
+            <img src="{% static 'assets/form_logo/1_CSI_INDIA_LOGO.png' %}" height="75" width="75">
+        </div>
+
+        <div class="section">
+            <h3 style="text-align: left;">INDIVIDUAL EVENTS AND PARTICIPANTS</h3>
+            <table>
+                <tr>
+                    <th>Event</th>
+                    <th>Participants</th>
+                </tr>
+                {% for event_name, participants in individual_event_participations.items %}
+                <tr>
+
+                    <td>{{ event_name }}</td>
+                    <td>
+                        {% for participant in participants %}
+                        <br>
+                        <span>{{ participant.participant_name }}</span> - <span>{{ participant.participant_unit }}</span> <br>
+                        {% endfor %}
+                        <br>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+        <br>
+        <div class="section">
+            <h3 style="text-align: left;">GROUP EVENTS AND PARTICIPANTS</h3>
+            <table>
+                <tr>
+                    <th>Event</th>
+                    <th>Team</th>
+                    <th>Participants</th>
+                </tr>
+                {% for event_name, team_data in group_event_participations.items %}
+                <tr>
+
+                    <td>{{ event_name }}</td>
+
+                    {% for team, participants in team_data.items %}
+                    <td>
+                        <span>Team {{ forloop.counter }}</span>
+                    </td>
+                    <td>
+                        {% for participant in participants %}
+                        <br>
+                        <span>{{ participant.participant_name }}</span> - <span>{{ participant.participant_unit }}</span> <br>
+                        {% endfor %}
+                        <br>
+                    </td>
+                    {% endfor %}
+
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+        <br>
+
+        <div class="section">
+            <h3 style="text-align: left;">PAYMENTS INFO</h3>
+            <table>
+                <tr>
+                    <td>
+                        TOTAL INDIVIDUAL EVENTS: {{ kalamela_payment.individual_events_count }} <br>
+                        TOTAL GROUP EVENTS: {{ kalamela_payment.group_events_count }} <br>
+                        TOTAL FEE PAID: <b> Rs. {{ kalamela_payment.total_amount_to_pay }} /- </b><br>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+
+        <div class="section signature-section">
+            <div class="row">
+                <!-- Left Column: Labels for Date and Place -->
+                <div class="col-2">
+                    <label for="date">Date: </label>
+                    <label for="place">Place: </label>
+                </div>
+                <br>
+                <br>
+                <br>
+                <br>
+
+                <!-- Right Column: Signature of District Chairman -->
+                <div class="col-4 text-center">
+                    <p><strong>Signature of District Chairman</strong> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        <strong>Signature of District Secretary</strong></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="download-button">
+            <button onclick="downloadPDF()">Download as PDF</button>
+        </div>
+    </div>
+
+    <script>
+
+        async function downloadPDF() {
+            const { jsPDF } = window.jspdf;
+            const elementHTML = document.getElementById('form-content');
+
+            // Ensure html2canvas is loaded
+            if (typeof html2canvas === 'undefined') {
+                console.error('html2canvas is not loaded.');
+                return;
+            }
+
+            // Hide the download button before generating the PDF
+            const downloadButton = document.querySelector('.download-button');
+            if (downloadButton) {
+                downloadButton.style.display = 'none';
+            }
+
+            try {
+                const pdf = new jsPDF('p', 'pt', 'a4');
+                await pdf.html(elementHTML, {
+                    x: 10,
+                    y: 10,
+                    html2canvas: {
+                        scale: 0.6
+                    }
+                });
+
+                // Show the download button after generating the PDF
+                if (downloadButton) {
+                    downloadButton.style.display = 'block';
+                }
+
+                // Save the PDF
+                pdf.save('registration_form.pdf');
+            } catch (error) {
+                console.error('Error generating PDF:', error);
+
+                // Show the download button in case of error
+                if (downloadButton) {
+                    downloadButton.style.display = 'block';
+                }
+            }
+        }
+
+    </script>
+</body>
+
+</html>

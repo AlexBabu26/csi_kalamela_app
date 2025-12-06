@@ -1,0 +1,270 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ml">
+
+<head>
+    <meta charset="UTF-8">
+    <title>CSI Madhya Kerala Diocesan Youth Movement - Unit Registration Form</title>
+    <link rel="stylesheet" href="{% static 'assets/css/print_style.css'%}">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+
+<body>
+    <div class="container" id="form-content">
+        <p style="text-align: right;">
+        <table style="width:fit-content;">
+            <tr>
+                <th>Unit Registration Number: {{ request.user.username }}</th>
+            </tr>
+        </table>
+        <br>
+        <br>
+        <div class="row" style="display: flex; justify-content: space-between;">
+            <img src="{% static 'assets/form_logo/2_YOUTH_LOGO.png' %}" height="75" width="75">
+            <p style="text-align: center;">
+                <span style="font-size: 16px;"></span><b>CSI MADHYA KERALA DIOCESE</b><br>
+                <span style="font-size: 22px;"><b>YOUTH MOVEMENT</b></span><br><br><br>
+                <span style="font-size: 18px;"><b>UNIT REGISTRATION FORM</b></span>
+            </p>
+            <img src="{% static 'assets/form_logo/1_CSI_INDIA_LOGO.png' %}" height="75" width="75">
+        </div>
+
+
+        <div class="section">
+            <h3 style="text-align: left;">UNIT DETAILS</h3>
+            <div class="form-row">
+                <label for="clergy_district">Clergy District</label>
+                <input type="text" value="{{ request.user.unit_name.clergy_district.name }}" readonly>
+            </div>
+            <div class="form-row">
+                <label for="unit_name">Unit Name</label>
+                <input type="text" id="unit_name" name="unit_name" value="{{ request.user.unit_name.name }}" readonly>
+            </div>
+            <div class="form-row">
+                <label for="registration_year">Registration Year</label>
+                <input type="text" id="registration_year" value="{{ unit_details.registation_year }}" readonly
+                    name="registration_year">
+            </div>
+            <div class="form-row">
+                <label for="no_of_members">No of Members</label>
+                <input type="text" id="no_of_members" value="{{ members_count }}" readonly name="no_of_members">
+            </div>
+        </div>
+<br>
+        <div class="section">
+            <h3 style="text-align: left;">UNIT OFFICIALS</h3>
+            <table>
+                <tr>
+                    <th>Designation</th>
+                    <th>Name</th>
+                    <th>Contact No.</th>
+                </tr>
+                <tr>
+                    <td>President</td>
+                    <td>{{ unit_officials.president_name }}</td>
+                    <td>{{ unit_officials.president_phone }}</td>
+                </tr>
+                <tr>
+                    <td>Vice President</td>
+                    <td>{{ unit_officials.vice_president_name }}</td>
+                    <td>{{ unit_officials.vice_president_phone }}</td>
+                </tr>
+                <tr>
+                    <td>Secretary</td>
+                    <td>{{ unit_officials.secretary_name }}</td>
+                    <td>{{ unit_officials.secretary_phone }}</td>
+                </tr>
+                <tr>
+                    <td>Joint Secretary</td>
+                    <td>{{ unit_officials.joint_secretary_name }}</td>
+                    <td>{{ unit_officials.joint_secretary_phone }}</td>
+                </tr>
+                <tr>
+                    <td>Treasurer</td>
+                    <td>{{ unit_officials.treasurer_name }} </td>
+                    <td>{{ unit_officials.treasurer_phone }}</td>
+                </tr>
+            </table>
+        </div>
+<br>
+        <div class="section">
+            <h3 style="text-align: left;">COUNCILORS</h3>
+            <table>
+                <tr>
+                    <th style="width: fit-content;">No.</th>
+                    <th>Name</th>
+                    <th>Contact No.</th>
+                </tr>
+                <tr>
+                    {% for i in unit_councilors %}
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ i.unit_member.name }}</td>
+                    <td>{{ i.unit_member.number }}</td>
+                    {% endfor %}
+                </tr>
+            </table>
+        </div>
+        <br>
+        {% if councilors_count == 5 %}
+        <br>
+        {% elif councilors_count == 4 %}
+        <br>
+        <br>
+        {% elif councilors_count == 3 %}
+        <br>
+        <br>
+        <br>
+        {% elif councilors_count == 2 %}
+        <br>
+        <br>
+        <br>
+        <br>
+        <br>
+        {% elif councilors_count == 1 %}
+        <br>
+        <br>
+        <br>
+        <br>
+        <br>
+        <br>
+        <br>
+        {% endif %}
+
+        <div class="section">
+            <h3 style="text-align: left;">UNIT MEMBERS</h3>
+            <table>
+                <tr>
+                    <th style="width: fit-content;">No.</th>
+                    <th>Name</th>
+                    <th>DOB</th>
+                    <th>Contact No.</th>
+                    <th>Qualification</th>
+                    <th>Blood Group</th>
+                </tr>
+                {% for i in unit_members %}
+                <tr>
+
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ i.name }}</td>
+                    <td>{{ i.dob }}</td>
+                    <td>+91 {{ i.number }}</td>
+                    <td>{{ i.qualification }}</td>
+                    <td>{{ i.blood_group }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+        <br>
+        <div class="section">
+            <h3>DECLARATION</h3>
+            <p>
+                I hereby declare that all the above-mentioned information given by me is true and correct to the best of
+                my knowledge and belief.
+                Also paying an amount of<b> Rs. {{ total_amount }} /- </b><i> (Include Unit registration fee Rs. 100/- and Rs. 10 for
+                    {{ members_count }} Members)</i>.
+                Kindly register the above unit and members for the year 2023-2024.
+            </p>
+        </div>
+
+        <div class="section">
+            <div class="row" style="display: flex; justify-content: space-between;">
+                <div>
+                    <label for="date">Date: </label>
+                    <br>
+                    <br>
+                    <label for="place">Place: </label>
+                    
+                </div>
+                <div>
+                    <label for="place"><i>(seal)</i></label>
+
+                </div>
+                <div>
+                    
+
+                </div>
+            </div>
+            <br>
+            <br>
+            <br>
+            <br>
+            <div class="row">
+                <p style="text-align: right;">Signature of Unit President</p>
+                <p style="text-align: right;"><i>( Vicar/Catechist/ Reader )</i></p>
+            </div>
+        </div>
+
+
+    </div>
+
+    <div class="section">
+        <h3 style="text-align: left;">INSTRUCTIONS</h3>
+        <p>SUBMIT the hard copy of the generated form to the Youth Office before 30th of June 2024 by post or in person.
+        </p>
+        <p>Form should be duly signed by the Unit President (Vicar/Catechist/ Reader).</p>
+        <p>If there is any Manipulation or Over writing in the submitted form, form and unit registration will be
+            terminated.</p>
+        <p>
+            Postal Address: <br>
+            THE GENERAL SECRETARY<br>
+            HEADQUARTERS CSI MKD YOUTH MOVEMENT<br>
+            CSI YOUTH CENTRE CHANGANASSERY<br>
+            KOTTAYAM KERALA - 686101
+        </p>
+    </div>
+
+    <div class="download-button">
+        <button onclick="downloadPDF()">Download as PDF</button>
+    </div>
+    </div>
+
+    <script>
+
+        async function downloadPDF() {
+            const { jsPDF } = window.jspdf;
+            const elementHTML = document.getElementById('form-content');
+
+            // Ensure html2canvas is loaded
+            if (typeof html2canvas === 'undefined') {
+                console.error('html2canvas is not loaded.');
+                return;
+            }
+
+            // Hide the download button before generating the PDF
+            const downloadButton = document.querySelector('.download-button');
+            if (downloadButton) {
+                downloadButton.style.display = 'none';
+            }
+
+            try {
+                const pdf = new jsPDF('p', 'pt', 'a4');
+                await pdf.html(elementHTML, {
+                    x: 10,
+                    y: 10,
+                    html2canvas: {
+                        scale: 0.6
+                    }
+                });
+
+                // Show the download button after generating the PDF
+                if (downloadButton) {
+                    downloadButton.style.display = 'block';
+                }
+
+                // Save the PDF
+                pdf.save('registration_form.pdf');
+            } catch (error) {
+                console.error('Error generating PDF:', error);
+
+                // Show the download button in case of error
+                if (downloadButton) {
+                    downloadButton.style.display = 'block';
+                }
+            }
+        }
+
+    </script>
+</body>
+
+</html>

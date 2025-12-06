@@ -1,0 +1,111 @@
+{% extends 'Conference/conference_admin/conference_admin_base.html' %}
+{% block content %}
+{% load static %}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-table">
+                <div class="card-body">
+                    <!-- Unit Member details started -->
+                    <p><b>View Payments Info</b></p>
+
+                    <!-- add new conference modal button starts -->
+                    <p>
+                        <form method="post">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-primary">Export to Excel</button>
+                        </form>
+                    </p>
+                    <!-- add new conference modal button ends -->
+                      
+                    <div class="table-responsive">
+                        <table id="dataTable" class="table table-striped table-bordered" style="width:100%">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>District</th>
+                                    <th>Info</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+
+                                {% for district, info in district_info.items %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>{{ district }}</td>
+                                    <td>
+                                        <b>Officials:</b>
+                                        <ul>
+                                            {% for official in info.officials %}
+                                                <li>
+                                                    Name: {{ official.name }} <br>
+                                                    Phone: {{ official.phone }}
+                                                </li>
+                                            {% endfor %}
+                                        </ul>
+                                        
+                                        <b>Members:</b>
+                                        <ul>
+                                            {% for member in info.members %}
+                                                <li>
+                                                    Name: {{ member.name }} <br>
+                                                    Phone: {{ member.phone }}
+                                                </li>
+                                            {% endfor %}
+                                        </ul>
+                                
+                                        <p>Count of Members: {{ info.count_of_members }}</p>
+                                        <p>Count of Officials: {{ info.count_of_officials }}</p>
+                                        
+                                        <b>Payments:</b>
+                                        <ul>
+                                            {% if info.payments %}
+                                                {% for payment in info.payments %}
+                                                    <li>
+                                                        Amount to Pay: {{ payment.amount_to_pay }} <br>
+                                                        Uploaded By: {{ payment.uploaded_by }} <br>
+                                                        Date: {{ payment.date }} <br>
+                                                        Status: {{ payment.status }} <br>
+                                                        {% if payment.proof %}
+                                                            Proof: <a href="{{ payment.proof }}" target="_blank">View Proof</a>
+                                                        {% else %}
+                                                            Proof: No proof uploaded
+                                                        {% endif %}
+                                                    </li>
+                                                {% endfor %}
+                                            {% else %}
+                                                <li>No payments available for this district.</li>
+                                            {% endif %}
+                                        </ul>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                                
+
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    $(document).ready(function () {
+        // Initialize DataTable
+        $('#dataTable').DataTable();
+
+        // Add event listener for search button
+        $('#searchBtn').on('click', function () {
+            $('#dataTable').DataTable().search($('#searchInput').val()).draw();
+        });
+    });
+</script>
+
+
+
+{% endblock %}

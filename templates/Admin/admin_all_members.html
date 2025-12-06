@@ -1,0 +1,61 @@
+{% extends 'Admin/admin_base.html' %}
+{% block content %}
+{% load static %}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-table">
+                <div class="card-body">
+                    <!-- Unit Member details started -->
+                    <p><b>View All Unit Members</b></p>
+                    <p><a href="{% url 'member_export_to_excel' %}" class="btn btn-primary">Export to Excel</a>
+                    </p>
+                    <div class="table-responsive">
+                        <table id="dataTable" class="table table-striped table-bordered" style="width:100%">
+                            <thead>
+                                <tr>
+                                    <th>Members Details</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for i, age in unit_members_data.items %}
+                                <tr>
+                                    <td>
+                                        <p>
+                                            <b>Name:</b> {{ i.name }}<br>
+                                            <b>Contact:</b> +91 {{ i.number }}<br>
+                                            <b>Age:</b> {{ age }} <br>
+                                            <b>DoB:</b> {{ i.dob }}<br>
+                                            <b>Qualification:</b> {{ i.qualification }}<br>
+                                            <b>Blood Group:</b> {{ i.blood_group }}<br>
+                                            <b>Unit Name:</b> {{ i.registered_user.unit_name.name }}
+                                        </p>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        // Initialize DataTable
+        $('#dataTable').DataTable();
+
+        // Add event listener for search button
+        $('#searchBtn').on('click', function () {
+            $('#dataTable').DataTable().search($('#searchInput').val()).draw();
+        });
+    });
+</script>
+
+
+
+{% endblock %}

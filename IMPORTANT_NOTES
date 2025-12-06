@@ -1,0 +1,2 @@
+remove commented migration from auth_app_migrations - 0002_initial.py when joining with conference project
+remove comments from auth_app models CustomUser conference fk relation when joining with conference project

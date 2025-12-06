@@ -1,0 +1,275 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0">
+    <title>Youth Movement</title>
+    <link rel="shortcut icon" href="">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,500;0,600;0,700;1,400&amp;display=swap">
+    <link rel="stylesheet" href="{% static 'assets/plugins/bootstrap/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'assets/plugins/fontawesome/css/fontawesome.min.css' %}">
+    <link rel="stylesheet" href="{% static 'assets/plugins/fontawesome/css/all.min.css' %}">
+    <link rel="stylesheet" href="{% static 'assets/css/style.css' %}">
+</head>
+
+<body>
+    <div class="main-wrapper login-body" style="background-color: #007faf;">
+        <div class="login-wrapper">
+            <div class="container">
+                <div class="row">
+                    <marquee behavior="scroll" direction="left" style="background-color: rgb(6, 6, 6); color:white;">
+                        <span style="color: orange;">Important Notice: </span> 2024 - 2025 Conference Registration Started
+                    </marquee>
+                    <p>
+                        {% if messages %}
+                        {% for message in messages %}
+                        {% if message.tags == 'error' %}
+                    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                    {% endif %}
+                    </p>
+                </div>
+                <br>
+
+
+
+                <div class="container">
+                    <div class="row" style="align-items: center;">
+                        <!-- Content Section with Image -->
+                        <div class="col-md-7">
+                            <div class="row">
+                                <div class="col-md-12 text-center">
+                                    <img src="{% static 'assets/form_logo/2_YOUTH_LOGO.png' %}" height="160px"
+                                        alt="Youth Movement Logo">
+
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <br>
+                                    <h1 class="text-center" style="color: white;">YOUTH MOVEMENT</h1>
+                                    <h3 class="text-center" style="color: white;">CSI MADHYA KERALA DIOCESE</h3>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <b style="color: white;">About</b>
+                                    <p style="text-align: justify; color: white;">The CSI Madhya Kerala Diocesan Youth
+                                        Movement is the first Christian Youth Movement in Asia. The earliest form of the
+                                        Diocesan Youth Movement was the 'Annual Anglican Youth League' which was started
+                                        by Bishop Charles Hope Gill. In 1916, during the time of the centenary
+                                        celebrations of the Church Missionary Society Activities in Travancore-Cochin,
+                                        the missionaries felt the need of utilizing the creative and physical potentials
+                                        of the youth for the betterment of the Church and the society. For this reason,
+                                        to unite the youth, the missionaries started the 'Annual Anglican Youth
+                                        Conference'. The very aim of the annual conference was to invite the youth to
+                                        serve the church and the society through the love of Jesus Christ and thus lead
+                                        them to better dedication and commitment. It was in the English language that
+                                        they arranged the sessions of the conference. From 1932 onwards, an annual
+                                        conference was started in Malayalam for the non-English speaking people. In
+                                        1942, the organization became very strong which was known as 'Youth League' and
+                                        started district level conferences in all the 10 ecclesiastical districts of the
+                                        diocese. In 1947, a full-time general Secretary (Mr. John Ramakrishna Pillai)
+                                        was appointed for the smooth functioning of the organization. Till this time
+                                        there were no women participating in the conferences. In 1959, the
+                                        'Yuvatheesamajam' which was an integral part of the Women's fellowship merged
+                                        with the Youth League. In 1978, the name of the organization was changed from
+                                        'Youth League' to 'Youth Movement'.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Login Section -->
+                        <div class="col-md-5 mx-auto" style="background-color: white;">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <br>
+                                    <div class="card" style="width: 100%; background-color: white;">
+                                        <div class="card-body">
+
+                                            <div class="row">
+                                                <div class="col-md-12 text-center">
+                                                    <div class="form-group">
+                                                        <!--<a href="{% url 'add_registered_user' %}" class="btn btn-info" >Unit Registration</a>-->
+                                                        <button class="btn btn-info" disabled>Unit Registration</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div class="form-group text-center">
+                                                <button type="button" class="btn btn-primary" data-toggle="modal"
+                                                    data-target="#exampleModal">
+                                                    <span style="text-align: center;">Unit Login</span>
+                                                </button>
+                                            </div>
+
+                                            <!-- Login Modal -->
+                                            <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog"
+                                                aria-labelledby="exampleModalLabel" aria-hidden="true">
+                                                <div class="modal-dialog" role="document">
+                                                    <div class="modal-content">
+                                                        <div class="modal-header">
+                                                            <div class="col-md-12 text-center">
+                                                                <h4 style="text-align: center;"><u>UNIT LOGIN</u></h4>
+                                                                <br>
+                                                            </div>
+                                                            <button type="button" class="close" data-dismiss="modal"
+                                                                aria-label="Close">
+                                                                <span aria-hidden="true">&times;</span>
+                                                            </button>
+                                                        </div>
+                                                        <div class="modal-body">
+                                                            <!-- Login form begins -->
+                                                            <form action="{% url 'doLogin' %}" method="post">
+                                                                {% csrf_token %}
+                                                                <div class="form-group">
+                                                                    <label for="exampleInputEmail1"><i>Unit ID</i></label>
+                                                                    <input type="text" class="form-control"
+                                                                        name="username" required>
+                                                                </div>
+                                                                <div class="form-group">
+                                                                    <label
+                                                                        for="exampleInputEmail1"><i>Password</i></label>
+                                                                    <div class="input-group">
+                                                                        <input class="form-control" type="password"
+                                                                            name="password" id="passwordField">
+                                                                        <div class="input-group-append">
+                                                                            <button class="btn btn-outline-primary"
+                                                                                type="button" id="togglePassword">
+                                                                                <i class="fa fa-eye"
+                                                                                    aria-hidden="true"></i>
+                                                                            </button>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+
+                                                                <div class="form-group text-center">
+                                                                    <button class="btn btn-primary btn-block"
+                                                                        type="submit">Login</button>
+                                                                </div>
+
+                                                            </form>
+                                                            <!-- Login Form ends -->
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <!-- modal ends -->
+
+
+
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <br>
+                <br>
+                <br>
+                <div class="row" style="justify-content: center;color:white;">
+                    <i>The Website is maintained by:</i>
+                </div>
+                <div class="row" style="justify-content: center;color:white;">
+                    <br>MEDIA CELL, CSI MADHYA KERALA DIOCESIAN YOUTH MOVEMENT
+                </div>
+            </div>
+            <br>
+            <br>
+            <br>
+            <br>
+
+
+            <footer style="background-color: black; width: 100%;">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h3 style="color:white;">Contact Us</h3>
+                            <p style="color: white;">Headquarters of CSI MKD Youth Movement, </p>
+                            <p style="color: white;">CSI Youth Centre, </p>
+                            <p style="color: white;">Changanassery P.O, </p>
+                            <p style="color: white;">Whatsapp: <a href="https://wa.link/qkpg0i" target="_blank">Click to Chat</a></p>
+                            <p style="color: white;">Location: <a href="https://goo.gl/maps/5qoEYot6ZVGGnQoz8" target="_blank">View us on maps</a></p>
+                            <p style="color: white;">Email: csimkdyouthmovement@gmail.com, mkdcsiyouthmovement@gmail.com</p>
+                            <p style="color: white;">Numbers:
+                                +91 949 678 1916,
+                                +91 790 767 4545
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <br>
+                            <h3 style="color:white;">Follow Us on</h3>
+                            <ul>
+                                <li>
+                                    <p style="color:white;"><a href="https://www.facebook.com/CSIMKDYOUTHMOVEMENT/" target="_blank">Facebook</a></p>
+                                </li>
+                                <li>
+                                    <p style="color:white;"><a href="https://www.instagram.com/csi_mkd_youth_movement?igsh=MXR3M3h0YWtiZWV4" target="_blank">Instagram</a></p>
+                                </li>
+                                <li>
+                                    <p style="color:white;"><a href="https://www.youtube.com/@csimadhyakeraladioceseyout607" target="_blank">Youtube</a></p>
+                                </li>
+                                <li>
+                                    <p style="color:white;"><a href="https://chat.whatsapp.com/C0bVKMkseZEDxiNXY0NXcH" target="_blank">Whatsapp Group</a></p>
+                                </li>
+                                <li>
+                                    <p style="color:white;"><a href="https://csimadhyakeraladiocese.org/organisations/youth-movement" target="_blank">Website</a></p>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12 text-center">
+                            <p style="color: white;">Copyright © CSI MKD Youth Movement</p>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+
+        </div>
+    </div>
+    </div>
+
+    </div>
+
+    <script>
+        document.querySelectorAll('.toggle-password').forEach(button => {
+            button.addEventListener('click', () => {
+                const passwordInput = button.closest('.input-group').querySelector('input[type="password"]');
+                const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordInput.setAttribute('type', type);
+                button.querySelector('i').classList.toggle('fa-eye');
+                button.querySelector('i').classList.toggle('fa-eye-slash');
+            });
+        });
+    </script>
+
+    <script>
+        document.getElementById("togglePassword").addEventListener("click", function () {
+            var passwordField = document.getElementById("passwordField");
+            var passwordFieldType = passwordField.getAttribute("type");
+            if (passwordFieldType === "password") {
+                passwordField.setAttribute("type", "text");
+            } else {
+                passwordField.setAttribute("type", "password");
+            }
+        });
+    </script>
+    <script src="{% static 'assets/js/jquery-3.6.0.min.js' %}"></script>
+    <script src="{% static 'assets/js/popper.min.js' %}"></script>
+    <script src="{% static 'assets/plugins/bootstrap/js/bootstrap.min.js' %}"></script>
+    <script src="{% static 'assets/js/script.js' %}"></script>
+</body>
+
+</html>

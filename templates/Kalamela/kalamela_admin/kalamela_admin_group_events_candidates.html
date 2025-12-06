@@ -1,0 +1,151 @@
+{% extends 'Kalamela/kalamela_admin/kalamela_admin_base.html' %}
+{% block content %}
+{% load static %}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-table">
+                <div class="card-body">
+                    <p><b>View all Participatants from {{ event_name }}
+                        </b>
+                    <div class="table-responsive">
+                        <table class="table table-striped table-bordered" style="width:100%">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th style="width: min-content;">Chest Number</th>
+                                    <th>Marks</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-body">
+                                {% for data in group_event_participations %}
+                                <tr>
+                                    <td>
+                                        {{ forloop.counter }}
+                                        <input type="hidden" value="{{ event_name }}" name="event_name">
+                                    </td>
+                                    <td>
+                                        {{ data.chest_number }}
+                                        <input type="hidden" value="{{ data.chest_number }}" name="chest_number">
+                                    </td>
+                                    <td>
+                                        <input type="number" max="100" min="1" class="form-control marks-input" name="awarded_mark">
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        <button id="submit-data" class="btn btn-primary">Submit</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+
+    document.getElementById("submit-data").addEventListener("click", function () {
+        const rows = document.querySelectorAll("#table-body tr");
+        let allMarksValid = true;
+
+        // Collect data and validate marks
+        const data = Array.from(rows).map(row => {
+            const eventName = row.querySelector('input[name="event_name"]').value;
+            const chestNumber = row.querySelector('input[name="chest_number"]').value;
+            const awardedMark = parseInt(row.querySelector('input[name="awarded_mark"]').value || 0);
+
+
+
+            // Calculate grade based on awarded_marks
+            let grade;
+            const percentage = awardedMark / 100;
+            if (percentage >= 0.6) {
+                grade = "A";
+            } else if (percentage > 0.5 && percentage <= 0.59) {
+                grade = "B";
+            } else if (percentage > 0.4 && percentage <= 0.5) {
+                grade = "C";
+            } else {
+                grade = "No Grade";
+            }
+
+            return {
+                chest_number: chestNumber,
+                awarded_marks: awardedMark,
+                grade: grade,
+                points: 0,
+                event_name: eventName
+            };
+        });
+
+
+        // Sort the data by awarded_marks in descending order
+        const sortedData = data.sort((a, b) => b.awarded_marks - a.awarded_marks);
+
+        // Assign position-based points
+        sortedData.forEach((participant, index) => {
+            // Position-based points for the first three participants
+            if (index === 0) {
+                participant.points += 10; // First place
+            } else if (index === 1) {
+                participant.points += 5; // Second place
+            } else if (index === 2) {
+                participant.points += 3; // Third place
+            }
+    //NO GRADE POINTS FOR GROUP EVENTS
+           // Additional points based on grade
+            if (participant.grade === "A") {
+                participant.points += 5;
+            } else if (participant.grade === "B") {
+                participant.points += 3;
+            } else if (participant.grade === "C") {
+                participant.points += 1;
+            }
+            // No additional points for grades below C
+        });
+
+        // Send data to the Django view
+        fetch("{% url 'kalamela_admin_add_group_events_score' %}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": "{{ csrf_token }}",
+            },
+            body: JSON.stringify({ participants: sortedData }),
+        })
+        .then(response => response.json())
+        .then(data => {
+            console.log("Success:", data);
+            if (data.status === 'success') {
+                // Display the success message
+                console.log("SUCCESS")
+                alert(data.message);
+
+
+                // Redirect to the URL specified in the backend response
+                window.location.href = data.redirect_url;  // Redirect to the success page
+            } else if (data.status === 'error') {
+                // Handle error scenario
+                console.log("ERROR")
+                alert(data.message);
+
+                // Redirect to the error page
+                window.location.href = data.redirect_url;  // Redirect to the error page
+            }
+        })
+        .catch((error) => {
+            console.error("Error:", error);
+        });
+    });
+
+
+
+</script>
+
+
+
+
+{% endblock %}

@@ -1,0 +1,237 @@
+{% extends 'Kalamela/kalamela_admin/kalamela_admin_base.html' %}
+{% block content %}
+{% load static %}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-table">
+                <div class="card-body">
+                    <p><b>View all Participatants
+                            {% if district %}
+                            from {{ district.name }} &nbsp;
+                            {% endif %}
+                        </b>
+
+                        <a class="btn btn-sm btn-link" data-toggle="collapse" href="#collapseExample" role="button"
+                            aria-expanded="false" aria-controls="collapseExample">
+                            Choose District
+                        </a>&nbsp;
+                    <div class="collapse" id="collapseExample">
+                        <div class="card" style="width: 16rem;">
+                            <ul class="list-group list-group-flush">
+                                {% for district in clergy_districts %}
+                                <li class="list-group-item">
+                                    <form method="post" action="{% url 'kalamela_admin_view_events_preview' %}">
+                                        {% csrf_token %}
+                                        <input type="hidden" value="{{ district.id }}" name="district_id">
+                                        <button type="submit" class="btn btn-sm btn-link">
+                                            <i class="bi bi-arrow-right-square-fill"></i> &nbsp; {{ district.name }}
+                                        </button>
+                                    </form>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                    </p>
+                    <p>
+
+                    </p>
+                    <div class="row" style="justify-content: center;">
+                        <div class="col-4">
+                            <p> <b><u>Payment Details</u></b><br>
+                                Total Individual Events:<b>{{ individual_events_count }} * 50 =
+                                    {{ individal_event_amount }}</b> <br>
+                                Total Group Events: <b>{{ group_events_count }} * 100 = {{ group_event_amount }}</b><br>
+                                Total Amount from {{ district.name }} = <b> Rs. {{ total_amount_to_pay }} </b><br>
+                                </b>
+                            </p>
+                        </div>
+
+                        <div class="col-4">
+                            <p>
+                                <b><u>Export Events Data</u></b><br>
+                            <form method="post" action="{% url 'kalamela_admin_export_all_events_data' %}">
+                                {% csrf_token %}
+                                {% if district %}
+                                <input type="hidden" class="form-control" value="{{ district.id }}" name="district_id">
+                                {% else %}
+                                <input type="text" class="form-control" value="all" readonly>
+                                {% endif %}
+                                <select class="form-control" name="individual_event">
+                                    <option value="all">All Individual Events</option>
+                                    {% for individual_event in individual_events %}
+                                    <option value="{{ individual_event.id }}">{{ individual_event.name }}</option>
+                                    {% endfor %}
+                                </select>
+                                <select class="form-control" name="group_event">
+                                    <option value="all">All Group Events</option>
+                                    {% for group_event in group_events %}
+                                    <option value="{{ group_event.id }}">{{ group_event.name }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-primary">Export Data</button>
+                            </form>
+                            </p>
+                        </div>
+                        <div class="col-4">
+                            <p>
+                                <b><u>Export Chest Numbers</u></b><br>
+                            <form method="post" action="{% url 'admin_export_all_chest_numbers' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-primary">Export Chest Numbers</button>
+                            </form>
+                            </p>
+                            <p>
+                                <b><u>View All Results</u></b><br>
+                                <a href="{% url 'kalamela_admin_view_events_score' %}" class="btn btn-sm btn-primary">View All Results</a>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table id="indiviualDataTable" class="table table-striped table-bordered" style="width:100%">
+                            <thead>
+                                <tr>
+                                    <th>Individual Events Participatants Details
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for event_name, participants in individual_event_participations.items %}
+                                <tr>
+                                    <td>
+                                        <p>
+                                            <span><b><u>{{ event_name }}</u></b></span> &nbsp;
+                                            {% if event_name not in individual_events_scores %}
+                                                <form method="post" action="{% url 'kalamela_admin_individual_events_candidates' %}">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="individual_event_participation_name"
+                                                        value="{{ event_name }}">
+                                                    <button type="submit" class="btn btn-sm btn-primary">Add Result</button>
+                                                </form>
+                                            {% else %}
+                                                <span class="badge badge-success">Results Published</span>
+                                            {% endif %}
+                                        </p>
+                                        <div class="row row-cols-1 row-cols-md-2 g-4">
+                                            {% for participant in participants %}
+                                            <ul>
+                                                <li>{{ forloop.counter }}. {{ participant.participant_name }}
+                                                    {{ participant.participant_unit }}</li>
+                                            </ul>
+                                            {% endfor %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-table">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table id="groupDataTable" class="table table-striped table-bordered" style="width:100%">
+                            <thead>
+                                <tr>
+                                    <th>Group Events Participatants Details</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+
+                                {% for event_name, team_data in group_event_participations.items %}
+                                <tr>
+                                    <td>
+                                        <span class="me-2">
+                                            <i class="bi bi-calendar-check"></i>
+                                        </span>&nbsp;
+                                        <span><b>{{ event_name }}</b></span>
+                                        <p>
+                                            {% if event_name not in group_events_scores %}
+                                                <form method="post" action="{% url 'kalamela_admin_group_events_candidates' %}">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="group_event_participation_name"
+                                                        value="{{ event_name }}">
+                                                    <button type="submit" class="btn btn-sm btn-primary">Add Result</button>
+                                                </form>
+                                            {% else %}
+                                                <span class="badge badge-success">Results Published</span>
+                                            {% endif %}
+                                        </p>
+                                        {% for team, participants in team_data.items %}
+                                        <span class="me-2">
+                                            <i class="bi bi-people"></i>
+                                        </span>&nbsp; Team - {{ forloop.counter }}
+                                        <div class="row row-cols-1 row-cols-md-2 g-4">
+                                            {% for participant in participants %}
+                                            <div class="card">
+                                                <div class="card-body">
+                                                    <div class="row">
+                                                        <div class="col-1 d-flex flex-column justify-content-left">
+                                                            {{ forloop.counter }}.
+                                                        </div>
+                                                        <div class="col-9">
+                                                            <span class="me-2">
+                                                                <i class="bi bi-person-check"></i>
+                                                            </span>&nbsp;
+                                                            <span>
+                                                                {{ participant.participant_name }}
+                                                            </span>
+                                                            <br>
+                                                            <span class="me-2">
+                                                                <i class="bi bi-person"></i>
+                                                            </span>&nbsp;
+                                                            <span>{{ participant.participant_unit }}</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            {% endfor %}
+                                        </div>
+                                        {% endfor %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        // Initialize DataTable
+        $('#indiviualDataTable').DataTable();
+
+        // Add event listener for search button
+        $('#searchBtn').on('click', function () {
+            $('#indiviualDataTable').DataTable().search($('#searchInput').val()).draw();
+        });
+    });
+</script>
+<script>
+    $(document).ready(function () {
+        // Initialize DataTable
+        $('#groupDataTable').DataTable();
+
+        // Add event listener for search button
+        $('#searchBtn').on('click', function () {
+            $('#groupDataTable').DataTable().search($('#searchInput').val()).draw();
+        });
+    });
+</script>
+
+
+
+{% endblock %}

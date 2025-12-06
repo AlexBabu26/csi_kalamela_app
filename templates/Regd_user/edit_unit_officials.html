@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+{% block content %}
+{% load static %}
+
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-table">
+                <div class="card-body">
+                    <h4>Edit Unit Officials Data</h4>
+                    <br>
+                    <!-- unit officials form -->
+                    <div class="row">
+                        <!-- Unit members table begins -->
+                        <div class="col-12 col-md-6 mb-4">
+                            <p><b>List of Unit Members</b></p>
+                            <p><i></i></p>
+                            <div class="table-responsive">
+                                <table id="dataTable" class="table table-striped table-bordered" style="width:100%">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Full Name</th>
+                                            <th>Phone Number</th>
+                                            <th>Select Position</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for i in unit_members_sorted %}
+                                        <tr>
+                                            <td>{{ forloop.counter }}</td>
+                                            <td>{{ i.name }}</td>
+                                            <td>{{ i.number }}</td>
+                                            <td>
+                                                <form method="post" action="{% url 'update_unit_officials' %}">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="name" value="{{ i.name }}">
+                                                    <input type="hidden" name="phone" value="{{ i.number }}">
+                                                    <select class="form-control" name="position" required>
+                                                        <option>--Choose Option--</option>
+                                                        {% if unit_officials.vice_president_name == '' %}
+                                                        <option value="Vice President">Vice President</option>
+                                                        {% endif %}
+                                                        {% if unit_officials.secretary_name == '' %}
+                                                        <option value="Secretary">Secretary</option>
+                                                        {% endif %}
+                                                        {% if unit_officials.joint_secretary_name == '' %}
+                                                        <option value="Joint Secretary">Joint Secretary</option>
+                                                        {% endif %}
+                                                        {% if unit_officials.treasurer_name == '' %}
+                                                        <option value="Treasurer">Treasurer</option>
+                                                        {% endif %}
+                                                    </select>
+                                                    <br>
+                                                    <button type="submit" class="btn btn-sm btn-primary">Confirm</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <!-- Unit members table ends -->
+                        <!-- unit officials begins -->
+                        <div class="col-12 col-md-6">
+                            <!-- Unit officials form begins -->
+                            <p><b>Details of Unit Officials</b></p>
+                            <p><i></i></p>
+                            <div class="table-responsive">
+                                <table class="table table-striped table-bordered" style="width:100%">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Position</th>
+                                            <th>Full Name</th>
+                                            <th>Phone Number</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- president -->
+                                        <tr>
+                                            <td>1</td>
+                                            <td><input type="text" name="position" value="President" class="form-control" disabled></td>
+                                            <td><input type="text" name="name" value="{{ unit_officials.president_designation }} {{ unit_officials.president_name }}" class="form-control" disabled></td>
+                                            <td><input type="text" name="phone" value="{{ unit_officials.president_phone }}" class="form-control" disabled></td>
+                                            <td><button class="btn btn-sm btn-danger" disabled>Change</button></td>
+                                        </tr>
+                                        <!-- Vice President -->
+                                        <tr>
+                                            <form method="post" action="{% url 'remove_unit_officials' %}">
+                                                {% csrf_token %}
+                                                <td>2</td>
+                                                <td><input type="text" name="position" value="Vice President" class="form-control" readonly></td>
+                                                <td><input type="text" name="name" value="{{ unit_officials.vice_president_name }}" class="form-control" disabled></td>
+                                                <td><input type="text" name="phone" value="{{ unit_officials.vice_president_phone }}" class="form-control" disabled></td>
+                                                <td><button type="submit" class="btn btn-sm btn-danger">Change</button></td>
+                                            </form>
+                                        </tr>
+                                        <!-- Secretary -->
+                                        <tr>
+                                            <form method="post" action="{% url 'remove_unit_officials' %}">
+                                                {% csrf_token %}
+                                                <td>3</td>
+                                                <td><input type="text" name="position" value="Secretary" class="form-control" readonly></td>
+                                                <td><input type="text" name="name" value="{{ unit_officials.secretary_name }}" class="form-control" disabled></td>
+                                                <td><input type="text" name="phone" value="{{ unit_officials.secretary_phone }}" class="form-control" disabled></td>
+                                                <td><button type="submit" class="btn btn-sm btn-danger">Change</button></td>
+                                            </form>
+                                        </tr>
+                                        <!-- Joint Secretary -->
+                                        <tr>
+                                            <form method="post" action="{% url 'remove_unit_officials' %}">
+                                                {% csrf_token %}
+                                                <td>4</td>
+                                                <td><input type="text" name="position" value="Joint Secretary" class="form-control" readonly></td>
+                                                <td><input type="text" name="name" value="{{ unit_officials.joint_secretary_name }}" class="form-control" disabled></td>
+                                                <td><input type="text" name="phone" value="{{ unit_officials.joint_secretary_phone }}" class="form-control" disabled></td>
+                                                <td><button type="submit" class="btn btn-sm btn-danger">Change</button></td>
+                                            </form>
+                                        </tr>
+                                        <!-- Treasurer -->
+                                        <tr>
+                                            <form method="post" action="{% url 'remove_unit_officials' %}">
+                                                {% csrf_token %}
+                                                <td>5</td>
+                                                <td><input type="text" name="position" value="Treasurer" class="form-control" readonly></td>
+                                                <td><input type="text" name="name" value="{{ unit_officials.treasurer_name }}" class="form-control" disabled></td>
+                                                <td><input type="text" name="phone" value="{{ unit_officials.treasurer_phone }}" class="form-control" disabled></td>
+                                                <td><button type="submit" class="btn btn-sm btn-danger">Change</button></td>
+                                            </form>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <br>
+                            <!-- unit official data confirmation -->
+                            {% if unit_officials.vice_president_name != '' and unit_officials.joint_secretary_name != '' and  unit_officials.secretary_name != '' and unit_officials.treasurer_name != '' %}
+                            <div class="row" style="justify-content:end;">
+                                <p style="color: red;">
+                                    Once you finish with Modifiying Unit Officials details, please click on the 'Save'
+                                    button to
+                                    proceed to
+                                    the
+                                    next page.
+                                </p>
+                                &nbsp;
+                                <a href="{% url 'application_form' %}" class="btn btn-sm btn-secondary">Back</a>&nbsp;&nbsp;
+                                <a href="{% url 'application_form' %}" class="btn btn-sm btn-primary">Save</a>
+                            </div>
+                            <br>
+                            {% endif %}
+                            <!-- unit officers data confirmation ends -->
+                        </div>
+                        <!-- unit officials ends -->
+                    </div>
+                    <!-- Unit officials form ends -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<script>
+    document.getElementById("treasurerDoB").addEventListener("change", function () {
+        var inputDate = new Date(this.value);
+        var minDate = new Date('1989-06-30');
+        var maxDate = new Date('2010-06-30');
+
+        if (inputDate < minDate || inputDate > maxDate) {
+            alert("Date of birth must be between June 30, 1989 and June 30, 2010.");
+            this.value = ''; // Clear the input field
+        }
+    });
+</script>
+
+
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+
+<!-- DataTables JS -->
+<script src="https://cdn.datatables.net/1.10.24/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.10.24/js/dataTables.bootstrap4.min.js"></script>
+<script>
+    $(document).ready(function () {
+        // Initialize DataTable
+        $('#dataTable').DataTable();
+
+        // Add event listener for search button
+        $('#searchBtn').on('click', function () {
+            $('#dataTable').DataTable().search($('#searchInput').val()).draw();
+        });
+    });
+</script>
+
+
+{% endblock %}

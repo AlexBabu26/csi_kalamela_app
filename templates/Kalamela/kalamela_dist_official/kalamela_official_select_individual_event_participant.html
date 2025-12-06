@@ -1,0 +1,156 @@
+{% extends 'Kalamela/kalamela_dist_official/kalamela_official_base.html' %}
+{% block content %}
+{% load static %}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-table">
+                <div class="card-body">
+                    <p><b>
+                        Select Participants for {{ event.name }}
+                        {% if unit_name %}
+                        ({{ unit_name }}) &nbsp;
+                        {% endif %}
+                    </b>
+                        <a class="btn btn-sm btn-link" data-toggle="collapse" href="#collapseExample" role="button"
+                            aria-expanded="false" aria-controls="collapseExample">
+                            Choose Unit
+                        </a>
+                    <div class="collapse" id="collapseExample">
+                        <div class="card" style="width: 16rem;">
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item">
+                                    <form method="post"
+                                        action="{% url 'kalamela_official_select_individual_event_participant' %}">
+                                        {% csrf_token %}
+                                        <input type="hidden" value="{{ event.id }}" name="event_id">
+                                        <button type="submit" class="btn btn-sm btn-link">
+                                            <i class="bi bi-arrow-right-square-fill"></i> &nbsp; View All
+                                        </button>
+                                    </form>
+                                </li>
+                                {% for unit in units %}
+                                <li class="list-group-item">
+                                    <form method="post"
+                                        action="{% url 'kalamela_official_select_individual_event_participant' %}">
+                                        {% csrf_token %}
+                                        <input type="hidden" value="{{ unit.id }}" name="unit_id">
+                                        <input type="hidden" value="{{ event.id }}" name="event_id">
+                                        <button type="submit" class="btn btn-sm btn-link">
+                                            <i class="bi bi-arrow-right-square-fill"></i> &nbsp; {{ unit.name }}
+                                        </button>
+                                    </form>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                    </p>
+                    <div class="table-responsive">
+                        <table id="dataTable" class="table table-striped table-bordered" style="width:100%">
+                            <thead>
+                                <tr>
+                                    <th>Full Name</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+
+                                {% for i in unit_members %}
+                                <tr>
+                                    <td>
+                                        <b>
+                                            {{ i.name }}
+                                            {% if i.event_seniority != 'NA' %}
+                                            <span style="color: green; text-align:right">{{ i.event_seniority }}</span>
+                                            {% endif %}
+                                        </b>
+                                        <p></p>
+                                        <span class="me-2">
+                                            <i class="bi bi-gender-ambiguous"></i>
+                                        </span>&nbsp;
+                                        {% if i.gender == 'M' %}
+                                        <span>Male</span>
+                                        {% else %}
+                                        <span>Female</span>
+                                        {% endif %}
+                                        <br>
+                                        <span class="me-2">
+                                            <i class="bi bi-cake"></i>
+                                        </span>&nbsp;
+                                        <span>{{ i.dob }}</span>
+                                        <br>
+                                        <span class="me-2">
+                                            <i class="bi bi-person"></i>
+                                        </span>&nbsp;
+                                        <span>{{ i.registered_user.unit_name.name }}</span>
+                                        <br>
+                                        <span class="me-2">
+                                            <i class="bi bi-people"></i>
+                                        </span>&nbsp;
+                                        <span>{{ i.registered_user.unit_name.clergy_district.name }}</span>
+                                        <br>
+                                        <a href="tel:+91{{ i.number }}"
+                                            class="d-flex align-items-center mb-3 text-decoration-none text-dark">
+                                            <span class="me-2">
+                                                <i class="bi bi-telephone"></i>
+                                            </span>&nbsp;
+                                            <span>+91 {{ i.number }}</span>
+                                        </a>
+                                        <b><u>Event Requirement Matching</u></b>
+                                        <br>
+                                        <span class="me-2">
+                                            <i class="bi bi-gender-ambiguous"></i>
+                                        </span>&nbsp;
+                                        {% if i.event_gender == none %}
+                                        <span style="color: green;">Anyone</span>, Eligible
+                                        {% else %}
+                                        <span style="color: green;">{{ i.event_gender }}</span>, Eligible
+                                        {% endif %}
+                                        <br>
+                                        <span class="me-2">
+                                            <i class="bi bi-person-standing"></i>
+                                        </span>&nbsp;
+                                        {% if i.event_seniority == 'NA' %}
+                                        <span style="color: green;">Anyone</span>, Eligible
+                                        {% else %}
+                                        <span style="color: green;">{{ i.event_seniority }}</span>, Eligible
+                                        {% endif %}
+                                        <br>
+                                        <form method="post"
+                                            action="{% url 'kalamela_official_add_individual_event_participant' %}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="event_id" value="{{ event.id }}">
+                                            <input type="hidden" name="unit_member_id" value="{{ i.id }}">
+                                            <input type="hidden" name="seniority_category"
+                                                value="{{ i.event_seniority }}">
+                                            <p style="text-align:right">
+                                                <button class="btn btn-sm btn-primary" type="submit">Select</button>
+                                            </p>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        // Initialize DataTable
+        $('#dataTable').DataTable();
+
+        // Add event listener for search button
+        $('#searchBtn').on('click', function () {
+            $('#dataTable').DataTable().search($('#searchInput').val()).draw();
+        });
+    });
+</script>
+
+{% endblock %}

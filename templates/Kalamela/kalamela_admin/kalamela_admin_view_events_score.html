@@ -1,0 +1,110 @@
+{% extends 'Kalamela/kalamela_admin/kalamela_admin_base.html' %}
+{% block content %}
+{% load static %}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-table">
+                <div class="card-body">
+                    <p><b>View all Point Distributions</b>
+                    <a href="{% url 'kalamela_admin_export_all_scores' %}">
+                        Export Data
+                    </a>
+                    </p>
+                    <div class="table-responsive">
+                        <table class="table table-striped table-bordered" style="width:100%">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th style="width: min-content;">Chest Number</th>
+                                    <th>Total Marks</th>
+                                    <th>Grade</th>
+                                    <th>Total Points</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-body">
+                                {% for event, results in results_dict.items %}
+                                <tr>
+                                    <td colspan="5"><b>{{ event }}</b></td>
+                                </tr>
+                                {% for data in results %}
+                                <tr>
+                                    <td>
+                                        {{ forloop.counter }}
+                                    </td>
+                                    <td>
+                                        {{ data.event_participation.chest_number }}<br>
+                                        {{ data.participant.name }}, 
+                                        {{ data.participant.registered_user.unit_name.name }},
+                                        {{ data.participant.registered_user.unit_name.clergy_district.name }}
+                                    </td>
+                                    <td>
+                                        {{ data.awarded_mark }}
+                                    </td>
+                                    <td>
+                                        {{ data.grade }}
+                                    </td>
+                                    <td>
+                                        {{ data.total_points }}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <br>
+                    <h4>Group Events Results</h4>
+                    <!-- Group events Table Starts -->
+                    <div class="table-responsive">
+                        <table class="table table-striped table-bordered" style="width:100%">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th style="width: min-content;">Chest Number</th>
+                                    <th>Total Marks</th>
+                                    <th>Grade</th>
+                                    <th>Total Points</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-body">
+                                {% for event, results in group_results_dict.items %}
+                                <tr>
+                                    <td colspan="5"><b>{{ event }}</b></td>
+                                </tr>
+                                {% for data in results %}
+                                <tr>
+                                    <td>
+                                        {{ forloop.counter }}
+                                    </td>
+                                    <td>
+                                        {{ data.chest_number }}<br>
+                                    </td>
+                                    <td>
+                                        {{ data.awarded_mark }}
+                                    </td>
+                                    <td>
+                                        {{ data.grade }}
+                                    </td>
+                                    <td>
+                                        {{ data.total_points }}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- group Events table ends -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+{% endblock %}

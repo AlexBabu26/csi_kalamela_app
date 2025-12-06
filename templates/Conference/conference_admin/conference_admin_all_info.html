@@ -1,0 +1,108 @@
+{% extends 'Conference/conference_admin/conference_admin_base.html' %}
+{% block content %}
+{% load static %}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-table">
+                <div class="card-body">
+                    <!-- Unit Member details started -->
+                    <p><b>View Conference Info</b></p>
+
+                    <!-- add new conference modal button starts -->
+                    <p>
+                        <form method="post" action="{% url 'all_conference_info' conference_id=conference_id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-primary">Export to Excel</button>
+                        </form>
+                    </p>
+                    <!-- add new conference modal button ends -->
+                      
+                    <div class="table-responsive">
+                        <table id="dataTable" class="table table-striped table-bordered" style="width:100%">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>District</th>
+                                    <th>Info</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+
+                                {% for district, info in district_info.items %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>{{ district }}</td>
+                                    <td>
+                                        <b><u>Officials:</u></b>
+                                        <ul>
+                                            {% for official in info.officials %}
+                                                <li>
+                                                    <b>Name:</b> {{ official.name }} <br>
+                                                    <b>Phone:</b> {{ official.phone }} <br>
+                                                    <b>Unit:</b> {{ official.unit }} <br>
+                                                </li>
+                                                <br>
+                                            {% endfor %}
+                                        </ul>
+                                        <b><u>Members:</u></b>
+                                        <ul>
+                                            {% for member in info.members %}
+                                                <li>
+                                                    <b>Name:</b> {{ member.name }} <br>
+                                                    <b>Phone:</b> {{ member.phone }} <br>
+                                                    <b>Unit:</b> {{ member.unit }} <br>
+                                                </li>
+                                                <br>
+                                            {% endfor %}
+                                            <li>
+                                                <b><u>Official Members Count:</u></b><br>
+                                                <b>Male(s): </b> {{ info.count_of_male_officials }} <br>
+                                                <b>Female(s): </b> {{ info.count_of_female_officials }} <br>
+                                            </li>
+                                            <br>
+                                            <li>
+                                                <b><u>Members Count:</u></b><br>
+                                                <b>Male(s): </b> {{ info.count_of_male_members }} <br>
+                                                <b>Female(s): </b> {{ info.count_of_female_members }} <br>
+                                            </li>
+                                            <br>
+                                            <li>
+                                                <b><u>Total Count:</u></b><br>
+                                                <b>Male(s): </b> {{ info.count_of_total_male }} <br>
+                                                <b>Female(s): </b> {{ info.count_of_total_female }} <br>
+                                                <b>Total: </b> {{ info.total_count }} <br>
+                                            </li>
+                                        </ul>
+                                        
+                                    </td>
+                                </tr>
+                            {% endfor %}
+
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    $(document).ready(function () {
+        // Initialize DataTable
+        $('#dataTable').DataTable();
+
+        // Add event listener for search button
+        $('#searchBtn').on('click', function () {
+            $('#dataTable').DataTable().search($('#searchInput').val()).draw();
+        });
+    });
+</script>
+
+
+
+{% endblock %}

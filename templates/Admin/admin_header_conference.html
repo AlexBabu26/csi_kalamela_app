@@ -1,0 +1,25 @@
+{% load static %}
+
+<div class="header">
+   <ul class="nav user-menu">
+      <li class="nav-item dropdown has-arrow">
+         <a href="#" class="dropdown-toggle nav-link" data-toggle="dropdown">
+            <b style="color: black;">User: {{ request.user.username }}</b></a>
+         <div class="dropdown-menu">
+            <div class="user-header">
+               <div class="user-text">
+                  <p class="text-muted mb-0">Change Password</p>
+               </div>
+            </div>
+            <a class="dropdown-item" href="{% url 'do_logout' %}">Logout</a>
+         </div>
+      </li>
+   </ul>
+   <br>
+   &nbsp;&nbsp;&nbsp;<a href="{% url 'admin_home_conference' %}"><span style="color:#007faf;">Home Page</span></a>
+   &nbsp;&nbsp;&nbsp;<a href="{% url 'admin_view_units' %}"><span style="color:#007faf;">All Units</span></a>
+   &nbsp;&nbsp;&nbsp;<a href="{% url 'admin_all_officials' %}"><span style="color:#007faf;">Unit Officials</span></a>
+   &nbsp;&nbsp;&nbsp;<a href="{% url 'admin_all_councilors' %}"><span style="color:#007faf;">Unit Councilors</span></a>
+   &nbsp;&nbsp;&nbsp;<a href="{% url 'admin_all_members' %}"><span style="color:#007faf;">Unit Members</span></a>
+   &nbsp;&nbsp;<a href="{% url 'admin_export_data' %}"><span style="color: #007faf ;">Export Data</span></a>
+</div>

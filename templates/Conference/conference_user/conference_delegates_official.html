@@ -1,0 +1,191 @@
+{% extends 'Conference/conference_user/conference_user_base.html' %}
+{% block content %}
+{% load static %}
+
+
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-table">
+                <div class="card-body">
+                    <!-- Unit Member details started -->
+                    <p><b>View Conference Delegates Details - District Officials</b></p>
+                    {% if payment_status == 'PAID' %}
+                    <p style="color: green;"><b>Payment Completed</b></p>
+                    <!-- add new conference modal button starts -->
+                    <p>
+                        <form method="post" action="{% url 'all_conference_info_official'%}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-primary">Export to Excel</button>
+                        </form>
+                    </p>
+                    <!-- add new conference modal button ends -->
+                    {% else %}
+                    <p style="color: red;"><b>Payment not Completed</b></p>
+                    {% endif %}
+                    {% if delegates_count == max_count %}
+                        {% if payment_status == 'PAID' %}
+                        <p style="text-align:left">
+                            <button type="button" class="btn btn-sm btn-success" disabled data-toggle="modal"
+                                data-target="#exampleModal">
+                                <span style="text-align: center;">Make Payment</span>
+                            </button>
+                        </p>
+                        {% else %}
+                            <p style="text-align:left"></p>
+                                <button type="button" class="btn btn-sm btn-success" data-toggle="modal"
+                                    data-target="#exampleModal">
+                                    <span style="text-align: center;">Make Payment</span>
+                                </button>
+                            </p>
+                            {% endif %}
+                    {% else %}
+                        <p style="text-align:left"><b>Total Number of Registerd Delegates: {{ delegates_count }}</b></p>
+                    {% endif %}
+                    <div class="table-responsive">
+                        <table class="table table-striped table-bordered" style="width:100%">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Name</th>
+                                    <th>Contact</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for i in delegate_official %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>{{ i.first_name }} {{ i.last_name }}</td>
+                                    <td>{{ i.phone_number }}</td>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12">
+            <div class="card card-table">
+                <div class="card-body">
+                    <!-- Unit Member details started -->
+                    <p><b>View Conference Delegates Details </b></p>
+                    <div class="table-responsive">
+                        <table id="dataTable" class="table table-striped table-bordered" style="width:100%">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Unit</th>
+                                    <th>Name</th>
+                                    <th>Contact</th>
+                                    {% if payment_status == 'PAID' %}
+                                    {% else %}
+                                    <th>Remove</th>
+                                    {% endif %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for i in delegate_members %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>{{ i.registered_user.unit_name.name }}</td>
+                                    <td>{{ i.name }}</td>
+                                    <td>{{ i.number }}</td>
+                                    {% if payment_status == 'PAID' %}
+                                    
+                                    {% else %}
+                                    <td>
+                                        <a href="{% url 'remove_conference_member' i.id %}">Remove</a>
+                                    </td>
+                                    {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Box Modal Code Begins here -->
+        <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="col-md-12 text-center">
+                            <h4 style="text-align: center;"><u>UPI QR Code</u></h4>
+                            <br>
+                        </div>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body text-center">
+                        <!-- QR Code -->
+                        <div id="qr-code" style="margin: 20px 0;">
+                            <img src="{% static 'assets/form_logo/whatsapp_qr.jpeg' %}" alt="Payment QR Code" style="max-width: 100%; height: auto;">
+                        </div>                        
+        
+                        <!-- Timer -->
+                        <div id="" style="font-size: 20px; margin-bottom: 20px;">
+                            Amount to Pay: Rs. {{ amount_to_pay }} /-
+                        </div>
+
+                        <form method = "POST" enctype="multipart/form-data" action="{% url 'official_make_conference_payment' %}">
+                            {% csrf_token %}
+                            <label>Upload screenshot:</label>
+                            <input class="form-control" type="file" name="proof" required>
+                            <br>
+                            <button type="submit" class="btn btn-dm btn-success">Confirm Payment</button>
+                        </form>
+
+                        <div id="timer" style="font-size: 20px; margin-bottom: 20px;"></div>
+                            Time remaining: <span id="time">300</span> seconds
+                        </div>
+
+                        <p style="color: red;"><b>Note:</b> Please make sure to upload the payment screenshot for payment verification.</p>
+        
+                    </div>
+                </div>
+            </div>
+        </div>
+            <!-- modal box code ends here -->
+
+    </div>
+</div>
+
+
+<script>
+    $(document).ready(function () {
+        // Initialize DataTable
+        $('#dataTable').DataTable();
+
+        // Add event listener for search button
+        $('#searchBtn').on('click', function () {
+            $('#dataTable').DataTable().search($('#searchInput').val()).draw();
+        });
+    });
+</script>
+
+<script>
+    // Timer script
+    let timeLeft = 300; // 2 minutes in seconds
+    const timerDisplay = document.getElementById('time');
+
+    const timer = setInterval(function() {
+        if (timeLeft <= 0) {
+            clearInterval(timer);
+            location.reload(); // Reload the page when time is up
+        } else {
+            timerDisplay.textContent = timeLeft;
+            timeLeft--;
+        }
+    }, 1000);
+</script>
+
+
+
+{% endblock %}

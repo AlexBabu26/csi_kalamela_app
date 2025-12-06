@@ -1,0 +1,158 @@
+{% extends 'Kalamela/kalamela_dist_official/kalamela_official_base.html' %}
+{% block content %}
+{% load static %}
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<div class="container-fluid">
+    <!-- Individual Events Section -->
+    <div class="row mb-5" id="individualEvents">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h3 class="mb-4"><b>All Individual Events</b></h3>
+                    <!-- Navigation Links -->
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <p><b><u>Go to:</u>
+                            </b>
+                            <a href="#groupEvents">Group Events</a>
+                        </p>
+                        </div>
+                    </div>
+                    {% for category, individual_event in individual_events.items %}
+                    <div class="mb-4">
+                        <h5 class="text-primary"><b>{{ category }}</b></h5>
+                        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                            {% for i in individual_event %}
+                            <div class="col">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <h6><b>{{ forloop.counter }}. {{ i.individual_event.name }}</b></h6>
+                                        <p>
+                                            {% if i.individual_event.remaining_slots != 0 %}
+                                            Participants Added: <span class="badge bg-success">{{ i.individual_event.already_registered_individual_events_count }}</span><br>
+                                            Remaining Slots: <span class="badge bg-warning">{{ i.individual_event.remaining_slots }}</span>
+                                            {% else %}
+                                            <span class="badge bg-danger">Max members added</span>
+                                            {% endif %}
+                                        </p>
+                                        {% if i.individual_event.remaining_slots != 0 %}
+                                        <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal"
+                                            data-bs-target="#individualEventModal{{ i.individual_event.id }}">
+                                            Add Participant
+                                        </button>
+                                        {% endif %}
+                                    </div>
+                                    <br><br>
+                                </div>
+                            </div>
+
+                            <!-- Individual Event Modal -->
+                            <div class="modal fade" id="individualEventModal{{ i.individual_event.id }}" tabindex="-1"
+                                aria-labelledby="individualEventModalLabel{{ i.individual_event.id }}"
+                                aria-hidden="true">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title"
+                                                id="individualEventModalLabel{{ i.individual_event.id }}">
+                                                <b>{{ i.individual_event.name }}</b> Details
+                                            </h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                                aria-label="Close"><i class="bi bi-x-square"></i></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <p><strong>Description:</strong> {{ i.individual_event.description }}</p>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <form method="post"
+                                                action="{% url 'kalamela_official_select_individual_event_participant' %}">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="event_id"
+                                                    value="{{ i.individual_event.id }}">
+                                                <button type="submit" class="btn btn-primary">Add Participant</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Group Events Section -->
+    <div class="row" id="groupEvents">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h3 class="mb-4"><b>All Group Events</b></h3>
+                    <p>Click to view <a href="#individualEvents">Individual Events</a></p>
+                    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                        {% for j, k in group_events.items %}
+                        <div class="col">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h6><b>{{ forloop.counter }}. {{ j.name }}</b></h6>
+                                    {% for count_data_events in k %}
+                                    <p>
+                                        {% if j.name == count_data_events.name and count_data_events.count != 2 %}
+                                        Used Slots: <span class="badge bg-success">{{ count_data_events.count  }}</span><br>
+                                        <span class="badge bg-warning">Max 2 teams</span>
+                                        {% else %}
+                                        <span class="badge bg-danger">All slots filled</span>
+                                        {% endif %}
+                                    </p>
+                                    {% if j.name == count_data_events.name and count_data_events.count != 2 %}
+                                    <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal"
+                                        data-bs-target="#groupEventModal{{ j.id }}">
+                                        Add Team
+                                    </button>
+                                    {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Group Event Modal -->
+                        <div class="modal fade" id="groupEventModal{{ j.id }}" tabindex="-1"
+                            aria-labelledby="groupEventModalLabel{{ j.id }}" aria-hidden="true">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="groupEventModalLabel{{ j.id }}">
+                                            <b>{{ j.name }}</b> Details
+                                        </h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                            aria-label="Close"><i class="bi bi-x-square"></i></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <p><strong>Description:</strong> {{ j.description }}</p>
+                                        <p><strong>Maximum Participants:</strong> {{ j.max_allowed_limit }}</p>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <form method="post"
+                                            action="{% url 'kalamela_official_select_group_event_participants' %}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="event_id" value="{{ j.id }}">
+                                            <button type="submit" class="btn btn-primary">Add Team</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

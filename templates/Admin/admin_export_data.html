@@ -1,0 +1,122 @@
+{% extends 'Admin/admin_base.html' %}
+{% block content %}
+{% load static %}
+
+<!-- Add Chart.js CDN link in your HTML template -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+<div class="container-fluid">
+    <!-- export section begins -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-table">
+                <div class="card-body">
+                    <p><b>Export Unit Officials Data to Excel Sheet</b></p>
+                    <!-- Export Data Section Begins -->
+                    <div class="row">
+
+                        <!-- District Wise Data -->
+                        <div class="col-6">
+                            <p>District Wise Officials Data</p>
+                            <form method="post" action="{% url 'admin_export_districtwise_officials_data' %}">
+                                {% csrf_token %}
+                                <select class="form-select" name="district_id" aria-label="Default select example">
+                                    {% for i in district_list %}
+                                    <option value="{{ i.id }}">{{ i.name }}</option>
+                                    {% endfor %}
+                                </select>
+                                <br><br>
+                                <p>
+                                    <button type="submit" class="btn btn-sm btn-primary">
+                                        Get Officials Data
+                                    </button>
+                            </form>
+                            </p>
+                        </div>
+                        <!-- District wise Officials ends -->
+
+                        <!-- District Wise Councilors Data -->
+                        <div class="col-6">
+                            <p>District Wise Councilors Data</p>
+                            <form method="post" action="{% url 'admin_export_districtwise_councilors_data' %}">
+                                {% csrf_token %}
+                                <select class="form-select" name="district_id" aria-label="Default select example">
+                                    {% for i in district_list %}
+                                    <option value="{{ i.id }}">{{ i.name }}</option>
+                                    {% endfor %}
+                                </select>
+                                <br><br>
+                                <p>
+                                    <button type="submit" class="btn btn-sm btn-primary">
+                                        Get Councilors Data
+                                    </button>
+                            </form>
+                            </p>
+                        </div>
+                        <!-- District wise ends -->
+
+                        <!-- Unit Wise Data -->
+                        <div class="col-12">
+                            <p>Unit Wise Data</p>
+                            <div class="table-responsive">
+                                <table id="dataTable" class="table table-striped table-bordered" style="height:100%">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Unit Name</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for i in unit_list %}
+                                        <tr>
+                                            <td>{{ forloop.counter }}</td>
+                                            <td>{{ i.name }}</td>
+                                            <td>
+                                                <form method="post"
+                                                    action="{% url 'admin_export_unitwise_officials_data' %}">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="unit_id" value="{{ i.id }}">
+                                                    <button type="submit" class="btn btn-sm btn-primary">Get Officials Data</button>
+                                                </form>
+                                                <br>
+                                                <form method="post"
+                                                    action="{% url 'admin_export_unitwise_councilors_data' %}">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="unit_id" value="{{ i.id }}">
+                                                    <button type="submit" class="btn btn-sm btn-primary">Get Councilors Data</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <!-- Unit wise ends -->
+
+                    </div>
+                    <!-- Officials Data Section Ends -->
+                    <br>
+
+                </div>
+            </div>
+        </div>
+        <!-- export section ends -->
+    </div>
+
+
+    <script>
+        $(document).ready(function () {
+            // Initialize DataTable
+            $('#dataTable').DataTable();
+
+            // Add event listener for search button
+            $('#searchBtn').on('click', function () {
+                $('#dataTable').DataTable().search($('#searchInput').val()).draw();
+            });
+        });
+    </script>
+
+    {% endblock %}

@@ -1,0 +1,74 @@
+{% extends 'Kalamela/kalamela_admin/kalamela_admin_base.html' %}
+{% block content %}
+{% load static %}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-table">
+                <div class="card-body">
+                    <p><b>View all Appeals</b>
+                    <div class="table-responsive">
+                        <table class="table table-striped table-bordered" style="width:100%">
+                            <thead>
+                                <tr>
+                                  <th scope="col">#</th>
+                                  <th scope="col">Participant</th>
+                                  <th scope="col">Appeal</th>
+                                  <th scope="col">Response</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                  {% for data in appeals %}
+                                <tr>
+                                  <td>{{ forloop.counter }}</td>
+                                  <td>
+                                      {{ data.appeal.chest_number }} <br>
+                                      {{ data.appeal.added_by.name }} <br>
+                                      {{ data.appeal.event_name }}
+                                  </td>
+                                  <td>
+                                      {{ data.appeal.statement }}
+                                  </td>
+                                  <td>
+                                    {% if not data.appeal.reply %}
+                                    <form method="post" action="{% url 'kalamela_admin_view_appeals_action' %}">
+                                        {% csrf_token %}
+                                        <input type="hidden"
+                                        name="appeal_id"
+                                        value="{{ data.appeal.id }}">
+                                        <textarea
+                                        name="reply"
+                                        style="width: 300px;"
+                                        rows="4"
+                                        cols="60"
+                                        placeholder="Enter your review here..."
+                                        required>
+                                        </textarea>
+                                        <button class="btn btn-sm btn-primary">Add</button>
+                                    </form>
+                                    {% else %}
+                                    {{ data.appeal.reply }}
+                                    <form method="post" action="{% url 'kalamela_admin_view_update_individual_event_scorecard' %}">
+                                        {% csrf_token %}
+                                        <input type="text" value="{{ data.appeal.event_name }}" name="event_name">
+                                    <button class="btn btn-sm btn-primary" type="submit">Update Scores</button>
+                                    </form>
+                                    {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                              </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+{% endblock %}

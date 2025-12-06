@@ -1,0 +1,70 @@
+{% extends 'Conference/conference_admin/conference_admin_base.html' %}
+{% block content %}
+{% load static %}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-table">
+                <div class="card-body">
+                    <!-- Unit Member details started -->
+                    <p><b>View All Members Details</b></p>
+                    <p>
+                        <a class="btn btn-sm btn-primary" href="{% url 'conference_home_page' %}"> Back to Conference</a>
+                    </p>
+                    <div class="table-responsive">
+                        <table id="dataTable" class="table table-striped table-bordered" style="width:100%">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Name</th>
+                                    <th>District</th>
+                                    <th>Unit</th>
+                                    <th>Phone Number</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for i in members %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>{{ i.name }}</td>
+                                    <td>{{ i.registered_user.unit_name.clergy_district.name }} {{ i.last_name }}</td>
+                                    <td>{{ i.registered_user.unit_name.name }}</td>
+                                    <td>{{ i.number }}</td>
+                                    <td>
+                                        <form method="post" action="{% url 'add_delegate_officials' %}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="conference_id" value="{{ conference_id }}">
+                                            <input type="hidden" name="member_id" value="{{ i.id }}">
+                                            <button type="submit" class="btn btn-sm btn-success">Add</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    $(document).ready(function () {
+        // Initialize DataTable
+        $('#dataTable').DataTable();
+
+        // Add event listener for search button
+        $('#searchBtn').on('click', function () {
+            $('#dataTable').DataTable().search($('#searchInput').val()).draw();
+        });
+    });
+</script>
+
+
+
+{% endblock %}

@@ -1,0 +1,258 @@
+{% extends 'Kalamela/kalamela_dist_official/kalamela_official_base.html' %}
+{% block content %}
+{% load static %}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-table">
+                <div class="card-body">
+                    <p><b>View All Participants from {{ request.user.clergy_district.name }}</b></p>
+                    <p style="text-align: right;">
+                        {% if not kalamela_payment %}
+                        <!-- Button trigger modal -->
+                        <button type="button" class="btn btn-sm btn-primary" data-toggle="modal"
+                            data-target="#exampleModal">
+                            Proceed to Payment
+                        </button>
+                        {% else %}
+                        {% if kalamela_payment.payment_status == 'Pending, No Proof Uploaded' %}
+                        <button type="button" class="btn btn-sm btn-warning" data-toggle="modal"
+                            data-target="#uploadModal">
+                            Click to Upload Proof
+                        </button>
+                        {% elif kalamela_payment.payment_status == 'Pending, Proof Uploaded' %}
+                        Payment Status: <span style="color: rgb(255, 132, 0)">Waiting for Approval</span>
+                        {% elif kalamela_payment.payment_status == 'Paid' %}
+                        <a href="{% url 'kalamela_official_print_form' %}" class="btn btn-sm btn-primary">Print Form</a>
+                        {% endif %}
+                        {% endif %}
+
+                        <!-- payment Modal -->
+                    <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog"
+                        aria-labelledby="exampleModalLabel" aria-hidden="true">
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="card text-center">
+                                        <div class="card-header">
+                                            Scan QR to make Payment
+                                        </div>
+                                        <div class="card-body">
+                                            <img class="card-img-top" src="/static/assets/form_logo/whatsapp_qr.jpeg"
+                                                alt="Card image cap">
+                                            <b style="color: red;">Total Amount to Pay: {{ total_amount_to_pay }}
+                                                രൂപ.</b>
+                                            <h5 class="card-title"><u>Payment Details</u></h5>
+                                            <p class="card-text" style="text-align: left;">
+                                                രജിസ്‌ട്രേഷന്‍ ഫീസ്<br>
+                                                Group Item -100 രൂപ.<br>
+                                                Individual Item - 50 രൂപ.<br>
+                                                Total Individual Events: {{ individual_events_count }} <br>
+                                                Total Group Events: {{ group_events_count }}<br>
+                                                <b>Total Amount to Pay: {{ total_amount_to_pay }} രൂപ.</b>
+                                                <br>
+                                                <span style="color: black;">AFTER PAYMENT COMPLETED, PLEASE CLICK ON THE
+                                                    BELOW BUTTON TO PROCEED.</span>
+                                            <form method="post" action="{% url 'kalamela_official_make_payment' %}">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="individual_events_count"
+                                                    value="{{ individual_events_count }}">
+                                                <input type="hidden" name="group_events_count"
+                                                    value="{{ group_events_count }}">
+                                                <input type="hidden" name="total_amount_to_pay"
+                                                    value="{{ total_amount_to_pay }}">
+                                                <button type="submit" class="btn btn-sm btn-primary">Click to Confirm
+                                                    Payment</button>
+                                            </form>
+                                            </p>
+                                        </div>
+                                        <div class="card-footer text-muted">
+                                            <span style="color: red;">Once you submit, no changes are allowed.</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Payment modal ends here -->
+
+                    <!-- Proof upload modal begins -->
+                    <div class="modal fade" id="uploadModal" tabindex="-1" role="dialog"
+                        aria-labelledby="uploadModalLabel" aria-hidden="true">
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="card text-center">
+                                        <div class="card-header">
+                                            Please Upload Payment Proof
+                                        </div>
+                                        <div class="card-body">
+                                            <form method="post" enctype="multipart/form-data" action="{% url 'kalamela_official_payment_proof_upload' %}">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="payment_id"
+                                                    value="{{ kalamela_payment.id }}">
+                                                <input type="file" name="payment_proof">
+                                                <button type="submit" class="btn btn-sm btn-primary">Upload File</button>
+                                            </form>
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- proof upload modal ends here -->
+                    </p>
+                    <div class="table-responsive">
+                        <table id="indiviualDataTable" class="table table-striped table-bordered" style="width:100%">
+                            <thead>
+                                <tr>
+                                    <th>Individual Events Participatants Details</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for event_name, participants in individual_event_participations.items %}
+                                <tr>
+                                    <td>
+                                        <span class="me-2">
+                                            <i class="bi bi-calendar-check"></i>
+                                        </span>&nbsp;
+                                        <span><b>{{ event_name }}</b></span>
+                                        <p></p>
+                                        <div class="row row-cols-1 row-cols-md-2 g-4">
+                                            {% for participant in participants %}
+                                            <div class="card">
+                                                <div class="card-body">
+                                                    <div class="row ">
+                                                        <div class="col-1">
+                                                            {{ forloop.counter }}.
+                                                        </div>
+                                                        <div class="col-9">
+                                                            <span class="me-2">
+                                                                <i class="bi bi-person-check"></i>
+                                                            </span>&nbsp;
+                                                            <span>{{ participant.participant_name }}</span>
+                                                            <br>
+                                                            <span class="me-2">
+                                                                <i class="bi bi-person"></i>
+                                                            </span>&nbsp;
+                                                            <span>{{ participant.participant_unit }}</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            {% endfor %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-table">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table id="groupDataTable" class="table table-striped table-bordered" style="width:100%">
+                            <thead>
+                                <tr>
+                                    <th>Group Events Participatants Details</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+
+                                {% for event_name, team_data in group_event_participations.items %}
+                                <tr>
+                                    <td>
+                                        <span class="me-2">
+                                            <i class="bi bi-calendar-check"></i>
+                                        </span>&nbsp;
+                                        <span><b>{{ event_name }}</b></span>
+                                        <p></p>
+                                        {% for team, participants in team_data.items %}
+                                        <span class="me-2">
+                                            <i class="bi bi-people"></i>
+                                        </span>&nbsp; Team - {{ forloop.counter }}
+                                        <div class="row row-cols-1 row-cols-md-2 g-4">
+                                            {% for participant in participants %}
+                                            <div class="card">
+                                                <div class="card-body">
+                                                    <div class="row">
+                                                        <div class="col-1 d-flex flex-column justify-content-left">
+                                                            {{ forloop.counter }}.
+                                                        </div>
+                                                        <div class="col-9">
+                                                            <span class="me-2">
+                                                                <i class="bi bi-person-check"></i>
+                                                            </span>&nbsp;
+                                                            <span>
+                                                                {{ participant.participant_name }}
+                                                            </span>
+                                                            <br>
+                                                            <span class="me-2">
+                                                                <i class="bi bi-person"></i>
+                                                            </span>&nbsp;
+                                                            <span>{{ participant.participant_unit }}</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            {% endfor %}
+                                        </div>
+                                        {% endfor %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        // Initialize DataTable
+        $('#indiviualDataTable').DataTable();
+
+        // Add event listener for search button
+        $('#searchBtn').on('click', function () {
+            $('#indiviualDataTable').DataTable().search($('#searchInput').val()).draw();
+        });
+    });
+</script>
+<script>
+    $(document).ready(function () {
+        // Initialize DataTable
+        $('#groupDataTable').DataTable();
+
+        // Add event listener for search button
+        $('#searchBtn').on('click', function () {
+            $('#groupDataTable').DataTable().search($('#searchInput').val()).draw();
+        });
+    });
+</script>
+
+
+
+{% endblock %}

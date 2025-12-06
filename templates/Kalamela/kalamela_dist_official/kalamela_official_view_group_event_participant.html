@@ -1,0 +1,203 @@
+{% extends 'Kalamela/kalamela_dist_official/kalamela_official_base.html' %}
+{% block content %}
+{% load static %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-table">
+                <div class="card-body">
+                    <p><b>View All Participants from {{ request.user.clergy_district.name }}</b></p>
+                    <div class="table-responsive">
+                        <table id="dataTable" class="table table-striped table-bordered" style="width:100%">
+                            <thead>
+                                <tr>
+                                    <th>Participatants Details</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+
+                                {% for event_name, team_data in group_event_participations_custom_dict.items %}
+
+
+                                <tr>
+                                    <td>
+                                        <span class="me-2">
+                                            <i class="bi bi-calendar-check"></i>
+                                        </span>&nbsp;
+                                        <span><b>{{ event_name }}</b></span>
+                                        <p></p>
+                                        {% for team, participants in team_data.items %}
+                                        <span class="me-2">
+                                            <i class="bi bi-people"></i>
+                                        </span>&nbsp;
+                                        <!-- <span id="teamDisplay-{{ forloop.counter }}"><b>{{ team }}</b></span> -->
+                                        <span><b>Team - {{ forloop.counter }}</b></span>
+                                        {% if participants %}
+                                            {% with last_participant=participants|last %}
+                                            {% if last_participant.total_count < last_participant.group_event_max_allowed_limit %}
+                                            <form method="post" action="{% url 'kalamela_official_select_group_event_participants' %}">
+                                                {% csrf_token %}
+                                                <input type="hidden" value="{{ last_participant.group_event_id }}" name="event_id">
+                                                <input type="hidden" value="{{ last_participant.participant_unit_id }}" name="unit_id">
+                                                <p style="text-align: right;">
+                                                    <button type="submit" class="btn btn-sm btn-primary">Add Members</button>
+                                                </p>
+                                            </form>
+                                            {% endif %}
+                                            {% endwith %}
+                                            {% else %}
+                                            <span class="badge badge-info">No participants yet.</span>
+                                            {% endif %}
+
+                                        <div class="row row-cols-1 row-cols-md-2 g-4">
+                                            {% for participant in participants %}
+                                            <div class="card">
+                                                <div class="card-body">
+                                                    <div class="row">
+                                                        <div class="col-1 d-flex flex-column justify-content-left">
+                                                            {{ forloop.counter }}.
+                                                        </div>
+                                                        <div class="col-9">
+                                                            <span class="me-2">
+                                                                <i class="bi bi-person-check"></i>
+                                                            </span>&nbsp;
+                                                            <span>
+                                                                {{ participant.participant_name }}
+                                                            </span>
+                                                            <br>
+                                                            <span class="me-2">
+                                                                <i class="bi bi-person"></i>
+                                                            </span>&nbsp;
+                                                            <span>{{ participant.participant_unit }}</span>
+                                                            <br>
+                                                            <span class="me-2">
+                                                                <i class="bi bi-people"></i>
+                                                            </span>&nbsp;
+                                                            <span>{{ participant.participant_district }}</span>
+                                                            <br>
+                                                            <a href="tel:+91{{ i.number }}"
+                                                                class="d-flex align-items-center mb-3 text-decoration-none text-dark">
+                                                                <span class="me-2">
+                                                                    <i class="bi bi-telephone"></i>
+                                                                </span>&nbsp;
+                                                                <span>+91 {{ participant.participant_phone }}</span>
+                                                            </a>
+                                                        </div>
+                                                        <div
+                                                            class="col-12 col-md-2 d-flex flex-column justify-content-end">
+                                                            <!-- Change from id="deleteForm" to class="deleteForm" -->
+                                                            <form method="post"
+                                                                action="{% url 'kalamela_official_remove_group_event_participant' %}"
+                                                                class="deleteForm">
+                                                                {% csrf_token %}
+                                                                <input type="hidden" name="event_id"
+                                                                    value="{{ participant.group_event_id }}">
+                                                                <input type="hidden" name="participant_id"
+                                                                    value="{{ participant.participant_id }}">
+                                                            </form>
+                                                            <!-- Change from id="deleteButton" to class="deleteButton" -->
+                                                            <button class="btn btn-sm btn-danger deleteButton"
+                                                                type="button">
+                                                                <i class="bi bi-person-dash-fill"></i>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            {% endfor %}
+                                        </div>
+                                        {% endfor %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    // Wait for the DOM to be fully loaded
+    document.addEventListener('DOMContentLoaded', function () {
+        // Select all the delete buttons
+        const deleteButtons = document.querySelectorAll('.deleteButton');
+
+        // Iterate over all delete buttons
+        deleteButtons.forEach(function (deleteButton) {
+            // Get the associated form for each button
+            const deleteForm = deleteButton.closest('div').querySelector('.deleteForm');
+
+            // Add event listener to each delete button
+            deleteButton.addEventListener('click', function (event) {
+                // Show a confirmation dialog
+                const confirmation = confirm("Are you sure you want to remove this participant from the event?");
+
+                // If the user confirms, submit the form
+                if (confirmation) {
+                    deleteForm.submit();  // Submit the form
+                } else {
+                    // If the user cancels, do nothing
+                    return false;
+                }
+            });
+        });
+    });
+</script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Initialize DataTable
+        var table = $('#dataTable').DataTable();
+
+        // Function to bind delete buttons
+        function bindDeleteButtons() {
+            // Select all the delete buttons
+            const deleteButtons = document.querySelectorAll('.deleteButton');
+
+            // Iterate over all delete buttons
+            deleteButtons.forEach(function (deleteButton) {
+                // Get the associated form for each button
+                const deleteForm = deleteButton.closest('div').querySelector('.deleteForm');
+
+                // Add event listener to each delete button
+                deleteButton.addEventListener('click', function (event) {
+                    // Show a confirmation dialog
+                    const confirmation = confirm("Are you sure you want to remove this participant from the event?");
+
+                    // If the user confirms, submit the form
+                    if (confirmation) {
+                        deleteForm.submit();  // Submit the form
+                    } else {
+                        // If the user cancels, do nothing
+                        return false;
+                    }
+                });
+            });
+        }
+
+        // Bind delete buttons when the table is first loaded
+        bindDeleteButtons();
+
+        // Re-bind delete buttons after each DataTable redraw (pagination, search, etc.)
+        table.on('draw', function () {
+            bindDeleteButtons();
+        });
+
+        // Add event listener for search button
+        $('#searchBtn').on('click', function () {
+            table.search($('#searchInput').val()).draw();
+        });
+    });
+
+</script>
+
+
+
+{% endblock %}

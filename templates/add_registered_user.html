@@ -1,0 +1,177 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+   <meta charset="utf-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0">
+   <title>Youth Movement</title>
+   <link rel="shortcut icon" href="{% static 'assets/img/favicon2.png' %}">
+   <link rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,500;0,600;0,700;1,400&amp;display=swap">
+   <link rel="stylesheet" href="{% static 'assets/plugins/bootstrap/css/bootstrap.min.css' %}">
+   <link rel="stylesheet" href="{% static 'assets/plugins/fontawesome/css/fontawesome.min.css' %}">
+   <link rel="stylesheet" href="{% static 'assets/plugins/fontawesome/css/all.min.css' %}">
+   <link rel="stylesheet" href="{% static 'assets/css/style.css' %}">
+
+</head>
+
+<body>
+
+   <div class="main-wrapper login-body" style="background-color: #007faf;">
+      <div class="container">
+         <div class="row" style="align-items: center;">
+            <div class="col-lg-6 mx-auto">
+               <div class="text-center">
+                  <img src="{% static 'assets/form_logo/2_YOUTH_LOGO.png' %}" height="150px">
+                  <p style="color: white; font-size: 20px;"><b>YOUTH MOVEMENT</b><br>CSI MADHYA KERALA DIOCESE</p>
+               </div>
+               <div class="card mb-3">
+                  <div class="card-body">
+                     <h5 class="card-title"><i><b><u>INSTRUCTIONS</u></b></i></h5>
+                     <ul>
+                        <li>
+                           <p class="card-text">1. Unit registration till 30 June 2024 only. യൂണിറ്റ് രജിസ്ട്രേഷൻ 2024
+                              ജൂൺ 30 വരെ മാത്രം.</p>
+                           <p class="card-text">2. Enter the phone number of any of the Vice President/Secretary/Joint
+                              Secretary while registering. രജിസ്ട്രേഷൻ ചെയ്യുമ്പോൾ വൈസ് പ്രസിഡന്റ്/സെക്രട്ടറി/ ജോയിന്റ്
+                              സെക്രട്ടറി എന്നിവരിൽ ആരുടെ എങ്കിലും ഫോൺ നമ്പർ നൽകുക.</p>
+                           <p class="card-text">3. Unit ID and password provided during unit registration should be used
+                              to login. യൂണിറ്റ് രജിസ്ട്രേഷൻ നടത്തുമ്പോൾ ലഭിക്കുന്ന യൂണിറ്റ് ഐ ഡി, പാസ്സ്വേർഡ്
+                              ഉപയോഗിച്ചുവേണം ലോഗിൻ ചെയ്യുവാൻ.</p>
+                           <p class="card-text">4. After making sure that the information provided is correct, submit
+                              it. It cannot be edited later. നൽകുന്ന വിവരങ്ങൾ കൃത്യമാണെന്ന് ഉറപ്പുവരുത്തിയതിനു ശേഷം
+                              സമർപ്പിക്കുക.</p>
+                        </li>
+                     </ul>
+                     <form action="{% url 'add_registered_user' %}" method="post">
+                        <input type="checkbox" required> I have read and understand the instructions
+                  </div>
+               </div>
+            </div>
+
+            <div class="col-md-5 mx-auto;">
+               <div class="row">
+                  <div class="col-md-12">
+                     <br>
+                     <br>
+                     <br>
+                     <br>
+                     <br>
+                     <br>
+                     <div class="card" style="width: 100%; background-color: white;">
+                        <div class="card-body">
+                           <div class="row">
+                              <div class="col-md-12">
+                                 <h4 style="text-align: center;"><u>UNIT REGISTRATION</u></h4>
+                                 <br>
+                                 {% if messages %}
+                                 {% for message in messages %}
+                                 {% if message.tags == 'error' %}
+                                 <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                                    {{message}}
+                                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                       <span aria-hidden="true">&times;</span>
+                                    </button>
+                                 </div>
+                                 {% endif %}
+                                 {% endfor %}
+                                 {% endif %}
+                                 <form action="{% url 'add_registered_user' %}" method="post">
+                                    {% csrf_token %}
+                                    {% include 'includes/messages.html' %}
+                                    <div class="form-group">
+                                       <label>Enter Phone Number: </label>
+                                       <input type="tel" class="form-control" name="phone2" pattern="[6-9]\d{9}"
+                                          required>
+                                       <small class="form-text text-muted">Enter the phone number of Vice President/Secretary/Joint Secretary</small>
+                                    </div>
+                                    {{ custom_user_form }}
+                                    <div class="form-group">
+                                       <label>Re Type Password: </label>
+                                       <input type="password" class="form-control" name="password2" required>
+                                    </div>
+                                    <div class="form-group">
+                                       <label>Choose District: </label>
+                                       <select id="id_clergy_district" name="dist_id" class="form-control" required>
+                                          <option>---Choose District---</option>
+                                          {% for district in clergy_districts %}
+                                          <option value="{{ district.id }}">{{ district.name }}</option>
+                                          {% endfor %}
+                                       </select>
+                                    </div>
+                                    <div class="form-group">
+                                       <label>Choose Unit: </label>
+                                       <select id="id_unit_name" name="unit_name" class="form-control" required>
+                                          <option value="">Select Unit Name</option>
+                                       </select>
+                                    </div>
+                                    <div class="form-group">
+                                       <button class="btn btn-primary btn-block" type="submit">Register</button>
+                                    </div>
+                                 </form>
+                              </div>
+                           </div>
+
+
+                        </div>
+                     </div>
+                  </div>
+
+               </div>
+            </div>
+         </div>
+      </div>
+   </div>
+
+
+
+   <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+
+   <script>
+
+      $(document).ready(function () {
+
+         $('#id_clergy_district').change(function () {
+            var districtId = $(this).val();
+            $.ajax({
+               url: '/authentication/get_unit_names',
+               data: {
+                  'district_id': districtId
+               },
+               dataType: 'json',
+               success: function (data) {
+                  var options = '';
+                  for (var i = 0; i < data.length; i++) {
+                     options += '<option value="' + data[i].id + '">' + data[i].name + '</option>';
+                  }
+                  $('#id_unit_name').html(options);
+               }
+            });
+         });
+      });
+
+   </script>
+
+   <script>
+      document.querySelectorAll('.toggle-password').forEach(button => {
+          button.addEventListener('click', () => {
+              const passwordInput = button.closest('.input-group').querySelector('input[type="password"]');
+              const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+              passwordInput.setAttribute('type', type);
+              button.querySelector('i').classList.toggle('fa-eye');
+              button.querySelector('i').classList.toggle('fa-eye-slash');
+          });
+      });
+  </script>
+
+
+   <!-- Other scripts can follow -->
+   <script src="{% static 'assets/js/script.js' %}"></script>
+   <script src="{% static 'assets/js/jquery-3.6.0.min.js' %}"></script>
+   <script src="{% static 'assets/js/popper.min.js' %}"></script>
+   <script src="{% static 'assets/plugins/bootstrap/js/bootstrap.min.js' %}"></script>
+
+</body>
+
+</html>

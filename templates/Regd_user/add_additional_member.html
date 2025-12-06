@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% block content %}
+{% load static %}
+
+<div class="row">
+    <div class="col-sm-12">
+        <div class="card card-table">
+            <div class="card-body">
+
+
+                <!-- UNIT MEMBERS FROM ROW BEGINS -->
+                <form method="POST" action="{% url 'additional_unit_members_form' %}">
+    {% csrf_token %}
+    <p><b>2. Unit Members</b></p>
+    <div class="form-row">
+    <div class="form-group col-md-6">
+        <label for="fullName">Full Name: <span style="color: red;">*</span></label>
+        <input type="text" pattern="[a-zA-Z\s.]+" class="form-control" name="name" required>
+    </div>
+    <div class="form-group col-md-6">
+        <label for="fullName">Choose Gender: <span style="color: red;">*</span></label>
+        <select class="form-control" name="gender" required>
+            <option value="M">Male</option>
+            <option value="F">Female</option>
+        </select>
+    </div>
+    </div>
+    <div class="form-row">
+        <div class="form-group col-md-6">
+            <label for="phoneNumber">Phone Number: <span style="color: red;">*</span></label>
+            <input type="text" class="form-control" name="phone" pattern="[6-9]\d{9}"
+                title="Enter a valid number" id="phoneNumber{{ i }}" required>
+        </div>
+        <div class="form-group col-md-6">
+            <label for="treasurerDoB">Date of Birth: <span style="color: red;">*</span></label>
+            <input type="date" class="form-control" min="1989-06-30" max="2010-06-30"
+                name="dob" required>
+        </div>
+    </div>
+    <div class="form-row">
+        <div class="form-group col-md-6">
+            <label for="treasurerEdu">Education Qualification / Job:</label>
+            <input type="text" class="form-control" name="qualification" id="treasurerEdu">
+        </div>
+        <div class="form-group col-md-6">
+            <label for="treasurerBloodGroup">Blood Group:</label>
+            <select class="form-control" name="blood_group">
+                <option></option>
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+            </select>
+        </div>
+    </div>
+    <p style="text-align: right;"><button type="submit" class="btn btn-sm btn-primary">Add Member</button></p>
+</form>
+<!-- UNIT MEMBERS FORM ENDS -->
+
+<br>
+<!-- Unit Member details -->
+<p><b>2.1 Unit Member Details</b></p>
+<div class="table-responsive">
+    <table id="dataTable" class="table table-striped table-bordered" style="width:100%">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Full Name</th>
+                <th>Gender</th>
+                <th>Phone Number</th>
+                <th>Date of Birth</th>
+                <th>Qualification / Job</th>
+                <th>Blood Group</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for i in unit_members %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ i.name }}</td>
+                <td>{{ i.gender }}</td>
+                <td>{{ i.number }}</td>
+                <td>{{ i.dob }}</td>
+                <td>{{ i.qualification }}</td>
+                <td>{{ i.blood_group }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <br>
+
+<!-- Unit member form submission -->
+<div class="row" style="justify-content: flex-end;">
+    <p style="color: red;">Once you finish with adding member details, please click on the 'Save & Next' button to proceed to the next page.</p>
+    <a href="{% url 'application_form' %}" class="btn btn-sm btn-secondary">Back</a>&nbsp;&nbsp;
+    <form id="unitMembersFormSubmission" method="post" action="{% url 'unit_members_form_submission' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-sm btn-primary">Save & Next</button>
+    </form>
+<!-- Unit member form submission ends -->
+
+</div>
+                <!-- Unit Members Details Ends -->
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+
+<!-- DataTables JS -->
+<script src="https://cdn.datatables.net/1.10.24/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.10.24/js/dataTables.bootstrap4.min.js"></script>
+<script>
+    $(document).ready(function () {
+        // Initialize DataTable
+        $('#dataTable').DataTable();
+
+        // Add event listener for search button
+        $('#searchBtn').on('click', function () {
+            $('#dataTable').DataTable().search($('#searchInput').val()).draw();
+        });
+    });
+</script>
+
+
+{% endblock %}

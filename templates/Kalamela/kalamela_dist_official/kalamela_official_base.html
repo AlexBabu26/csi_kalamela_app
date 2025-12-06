@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0">
+    <title>Welcome to Kalamela</title>
+    <link rel="shortcut icon" href="">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,500;0,600;0,700;1,400&amp;display=swap">
+    <link rel="stylesheet" href="{% static 'assets/plugins/bootstrap/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'assets/plugins/fontawesome/css/fontawesome.min.css' %}">
+    <link rel="stylesheet" href="{% static 'assets/plugins/fontawesome/css/all.min.css' %}">
+    <link rel="stylesheet" href="{% static 'assets/css/style.css' %}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+
+
+    <!--DataTable-->
+    <script src="https://code.jquery.com/jQuery-1.11.1.min.js"></script>
+    <link rel="stylesheet" href="{% static 'assets/plugins/datatables/datatables.min.css' %}">
+    <!--DataTable CSS end -->
+
+</head>
+
+<body>
+    <div class="main-wrapper" style="background-color: #007faf;">
+        {% include 'Kalamela/kalamela_dist_official/kalamela_official_header.html' %}
+        <!-- here the 'inlcudes' is the folder name inside the tempaletes folder, and include is a django property -->
+        <!-- Include sidebar here -->
+
+
+
+        <div class="content container-fluid">
+            <style>
+                .section {
+                    display: none;
+                }
+
+                #terms {
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                }
+            </style>
+
+
+            <div class="content container-fluid">
+                <div class="page-header">
+                    <div class="row align-items-center">
+                        <br>
+                        <br>
+                        <br>
+                        <br>
+                        <br>
+                    </div>
+                </div>
+                <div class="row align-items-center">
+                    <div class="col">
+                        {% include 'includes/messages.html' %}
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card card-table">
+                            <div class="card-body">
+                                <div class="row" style="justify-content: space-between;">
+                                    <img src="{% static 'assets/form_logo/1_CSI_INDIA_LOGO.png' %}" height="100"
+                                        width="100">
+                                    <img src="{% static 'assets/form_logo/2_YOUTH_LOGO.png' %}" height="100"
+                                        width="100">
+                                    <img src="{% static 'assets/form_logo/3_CHURCH_LOGO.png'%}" height="100"
+                                        width="100">
+                                </div>
+                                <br>
+                                <br>
+                                <p style="text-align: center;">
+                                    <b>CSI MADHYA KERALA DIOCESE</b><br>
+                                    <b>YOUTH MOVEMENT</b><br>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+            {% block content %}
+
+            {% endblock %}
+
+            {% include 'includes/footer.html' %}
+        </div>
+
+
+        <script src="{% static 'assets/js/jquery-3.6.0.min.js' %}"></script>
+        <script src="{% static 'assets/js/popper.min.js' %}"></script>
+        <script src="{% static 'assets/plugins/bootstrap/js/bootstrap.min.js' %}"></script>
+        <script src="{% static 'assets/plugins/slimscroll/jquery.slimscroll.min.js' %}"></script>
+        <script src="{% static 'assets/plugins/apexchart/apexcharts.min.js' %}"></script>
+        <script src="{% static 'assets/plugins/apexchart/chart-data.js' %}"></script>
+        <script src="{% static 'assets/js/script.js' %}"></script>
+
+        <!--DataTable JS Scripts -->
+        <script src="{% static 'assets/plugins/datatables/datatables.min.js' %}"></script>
+        <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+        <script type="text/javascript">
+            $(document).ready(function () {
+                $('#table_id').dataTable();
+            });
+        </script>
+</body>
+
+</html>
